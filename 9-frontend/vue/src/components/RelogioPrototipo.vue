@@ -153,18 +153,9 @@ onUnmounted(() => window.clearInterval(relogio))
           >
         </div>
         <div v-if="formato === 'quadrado' && contagem" class="contagem">
-          <span class="c0" :class="{ on: contagem.otimos }"
-            ><b>{{ contagem.otimos }}</b
-            >optimal</span>
-          >
-          <span class="c1" :class="{ on: contagem.atencao }"
-            ><b>{{ contagem.atencao }}</b
-            >caution</span>
-          >
-          <span class="c2" :class="{ on: contagem.criticos }"
-            ><b>{{ contagem.criticos }}</b
-            >critical</span>
-          >
+          <span class="c0" :class="{ on: contagem.otimos }"><b>{{ contagem.otimos }}</b>optimal</span>
+          <span class="c1" :class="{ on: contagem.atencao }"><b>{{ contagem.atencao }}</b>caution</span>
+          <span class="c2" :class="{ on: contagem.criticos }"><b>{{ contagem.criticos }}</b>critical</span>
         </div>
       </div>
       <!-- As outras telas (sinais, Cosmo, estufa...) vêm de quem usa o relógio -->
@@ -222,11 +213,23 @@ onUnmounted(() => window.clearInterval(relogio))
   padding: 22px 18px 34px;
 }
 .tela.quadrado .conteudo {
-  padding: 0 16px 28px;
+  justify-content: center;
+  gap: 2px;
+  padding: 18px 12px 26px;
+}
+.tela.quadrado .conteudo :deep(.astro) {
+  width: 64px;
+}
+.tela.quadrado .chips {
+  max-width: 100%;
+}
+.tela.quadrado .chip {
+  padding: 2px 5px;
+  font-size: 9px;
 }
 .contagem {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   width: 100%;
   margin-top: 4px;
@@ -235,6 +238,7 @@ onUnmounted(() => window.clearInterval(relogio))
   display: flex;
   flex-direction: column;
   align-items: center;
+  min-width: 0;
   padding: 4px 2px;
   border-radius: 12px;
   border: 1px solid var(--linha);

@@ -24,6 +24,23 @@ describe('RelogioPrototipo', () => {
     }
   })
 
+  it('no quadrado, o calendário do ciclo e a contagem ficam em três células', () => {
+    const w = mount(RelogioPrototipo, {
+      props: {
+        nivel: 0,
+        sexo: 'f',
+        formato: 'quadrado',
+        estado: PREVIA_ESTADO[0],
+        ciclo: { aviso: 'today' },
+        contagem: { otimos: 7, atencao: 0, criticos: 0 },
+      },
+    })
+    const cells = w.findAll('.contagem > *')
+    expect(cells).toHaveLength(3)
+    expect(cells.map((c) => c.text().replace(/\s+/g, ''))).toEqual(['7optimal', '0caution', '0critical'])
+    expect(w.get('.chip.ciclo').text()).toContain('today')
+  })
+
   it('não mostra chip de ciclo para quem não tem contexto hormonal', () => {
     const w = mount(RelogioPrototipo, { props: { nivel: 0, sexo: 'm', estado: PREVIA_ESTADO[0] } })
     expect(w.text()).not.toContain('♀')
