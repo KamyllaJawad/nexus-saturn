@@ -41,7 +41,7 @@ function liberarMedicacao() {
 function aplicarOrdem() {
   const op = m.value.ordem_permanente
   if (!op) return
-  if (!window.confirm(`Aplicar ${op.dose} pela ordem permanente ${op.id}? Fica assinado por você e sobe como P1.`)) return
+  if (!window.confirm(`Apply ${op.dose} under standing order ${op.id}? It is signed by you and goes up as P1.`)) return
   decidir('ordem_permanente')
 }
 
@@ -55,11 +55,11 @@ const ordem = computed(() => {
   const op = m.value.ordem_permanente
   if (!op || !op.em_vigor || !m.value.blackout) return null
   const criterios: [string, boolean][] = [
-    ['Sem médico a bordo', true],
-    ['Sem sinal com a Terra', !!m.value.blackout],
-    ['Ações seguras iniciadas', !!d.value.seguras],
-    ['O M1 ainda vê FA na última leitura', !!d.value.fa_agora],
-    ['Nenhuma dose aplicada neste evento', !d.value.medicacao],
+    ['No physician on board', true],
+    ['No signal with Earth', !!m.value.blackout],
+    ['Safe actions started', !!d.value.seguras],
+    ['M1 still sees AF on the last reading', !!d.value.fa_agora],
+    ['No dose applied in this event', !d.value.medicacao],
   ]
   return { op, criterios, ok: criterios.every(([, v]) => v) }
 })
@@ -69,15 +69,15 @@ const esperaTerra = computed(() => {
     return {
       aviso: true,
       texto:
-        `Sem sinal e sem médico a bordo: só os protocolos pré-aprovados. A decisão da ${e.value.medico_nome} fica bloqueada até o ` +
-        `contato voltar (${m.value.volta_em ?? '—'})${e.value.tipo === 'arritmia' ? '; na FA, vale a ordem permanente que ela assinou antes do voo' : ''}.`,
+        `No signal and no physician on board: only the pre-approved protocols. ${e.value.medico_nome}'s decision stays blocked until ` +
+        `contact returns (${m.value.volta_em ?? '—'})${e.value.tipo === 'arritmia' ? '; for AF, the standing order she signed before the flight applies' : ''}.`,
     }
-  const total = m.value.comprimido && m.value.atraso_demo_s ? ` (na demo, cerca de ${Math.round(2 * m.value.atraso_demo_s)} s no total)` : ''
+  const total = m.value.comprimido && m.value.atraso_demo_s ? ` (in the demo, about ${Math.round(2 * m.value.atraso_demo_s)} s in total)` : ''
   return {
     aviso: false,
     texto:
-      `O alerta saiu para Houston às ${hora(e.value.gerado_em, true)}. A resposta da ${e.value.medico_nome} leva ida e volta: ` +
-      `${m.value.atraso_txt} por trecho${total}. Daqui não dá para ver o pacote dela no caminho.`,
+      `The alert left for Houston at ${hora(e.value.gerado_em, true)}. ${e.value.medico_nome}'s reply takes a round trip: ` +
+      `${m.value.atraso_txt} each way${total}. From here you cannot see her packet on the way.`,
   }
 })
 
@@ -87,12 +87,12 @@ const ultimaDecisao = computed(() => e.value.decisoes[e.value.decisoes.length - 
 
 const faseTempestade = computed(() =>
   e.value.estado === 'aguardando_humano'
-    ? 'aguardando a comandante'
+    ? 'waiting for the commander'
     : d.value.fase === 'fluxo_caindo'
-      ? 'fluxo caindo, a comandante decide a saída'
+      ? 'flux falling, the commander decides the exit'
       : fim.value
-        ? 'encerrada'
-        : 'tripulação no abrigo',
+        ? 'closed'
+        : 'crew in the shelter',
 )
 </script>
 
@@ -107,75 +107,75 @@ const faseTempestade = computed(() =>
     <!-- ============ Arritmia sem médico a bordo ============ -->
     <template v-if="e.tipo === 'arritmia' && terra">
       <template v-if="e.estado === 'aguardando_humano'">
-        <p><b>Cosmo propõe um protocolo · confiança {{ Math.round((sugestao.confianca ?? 0) * 100) }}%</b> ({{ sugestao.versao_modelo }})</p>
+        <p><b>Cosmo proposes a protocol · confidence {{ Math.round((sugestao.confianca ?? 0) * 100) }}%</b> ({{ sugestao.versao_modelo }})</p>
         <ol>
-          <li>Interromper o esforço; {{ e.nome }} sentada em repouso.</li>
-          <li>O₂ por máscara a 2 L/min.</li>
-          <li>ECG de 12 derivações com o kit.</li>
-          <li>Desfibrilador de prontidão; reavaliar em 10 min.</li>
-          <li>Antiarrítmico do kit: só com a liberação da {{ e.medico_nome }}.</li>
+          <li>Stop the effort; {{ e.nome }} seated at rest.</li>
+          <li>O₂ by mask at 2 L/min.</li>
+          <li>12-lead ECG with the kit.</li>
+          <li>Defibrillator on standby; reassess in 10 min.</li>
+          <li>Kit antiarrhythmic: only with {{ e.medico_nome }}'s release.</li>
         </ol>
         <div class="caixa terra">
-          <h5>Decisão médica na Terra · {{ e.medico_nome }}</h5>
+          <h5>Medical decision on Earth · {{ e.medico_nome }}</h5>
           <p>
-            Não há médico a bordo: confirmar o protocolo e liberar o antiarrítmico é com ela, no console de Houston. Você inicia só as
-            ações seguras.
+            There is no physician on board: confirming the protocol and releasing the antiarrhythmic is hers, on the Houston console. You start only the
+            safe actions.
           </p>
           <p v-if="d.seguras" class="c-ok">
-            ✓ Ações seguras em curso desde {{ hora(d.seguras.quando, true) }}, por {{ nome(d.seguras.por) }}: {{ d.seguras.acoes }}.
+            ✓ Safe actions in progress since {{ hora(d.seguras.quando, true) }}, by {{ nome(d.seguras.por) }}: {{ d.seguras.acoes }}.
           </p>
           <template v-else-if="meu">
-            <div class="acoes"><button type="button" class="btn crit sm" @click="decidir('iniciar_seguras')">Iniciar ações seguras (repouso, O₂, ECG)</button></div>
-            <p class="meta">Pré-aprovadas no protocolo: não esperam o atraso.</p>
+            <div class="acoes"><button type="button" class="btn crit sm" @click="decidir('iniciar_seguras')">Start safe actions (rest, O₂, ECG)</button></div>
+            <p class="meta">Pre-approved in the protocol: they do not wait for the delay.</p>
           </template>
-          <p v-else class="c-warn">Prazo vencido: as ações seguras passaram para {{ e.responsavel_nome }}.</p>
+          <p v-else class="c-warn">Deadline passed: the safe actions moved to {{ e.responsavel_nome }}.</p>
           <p :class="{ 'c-warn': esperaTerra.aviso }">{{ esperaTerra.texto }}</p>
         </div>
       </template>
       <template v-else-if="med && med.via === 'ordem_permanente'">
         <p>
-          Conduta sem sinal: <b>ordem permanente {{ med.ordem }}</b>, assinada pela {{ nome(med.liberada_por) }} em {{ med.quando }}, antes do
-          voo.
+          Plan with no signal: <b>standing order {{ med.ordem }}</b>, signed by {{ nome(med.liberada_por) }} on {{ med.quando }}, before the
+          flight.
         </p>
         <ul>
-          <li>{{ d.seguras ? `Repouso e O₂ desde ${hora(d.seguras.quando, true)} (ações seguras do CMO)` : 'Repouso e O₂ 2 L/min' }}</li>
-          <li>ECG de 12 derivações</li>
-          <li>{{ med.dose }}: aplicada por {{ nome(med.aplicada_por) }} às {{ hora(med.aplicada_em, true) }}</li>
+          <li>{{ d.seguras ? `Rest and O₂ since ${hora(d.seguras.quando, true)} (CMO safe actions)` : 'Rest and O₂ 2 L/min' }}</li>
+          <li>12-lead ECG</li>
+          <li>{{ med.dose }}: applied by {{ nome(med.aplicada_por) }} at {{ hora(med.aplicada_em, true) }}</li>
         </ul>
-        <p class="meta">O uso subiu como P1{{ m.blackout ? ' e está na fila até o sinal voltar' : '' }}; a {{ e.medico_nome }} revisa por parecer.</p>
+        <p class="meta">The use went up as P1{{ m.blackout ? ' and is queued until the signal returns' : '' }}; {{ e.medico_nome }} reviews it as an opinion.</p>
       </template>
       <template v-else-if="e.estado === 'em_execucao' || e.estado === 'resolvido'">
         <p v-if="confirmacaoTerra">
-          Protocolo confirmado pela {{ e.medico_nome }}, em Houston: a decisão chegou a bordo às {{ hora(confirmacaoTerra.decidida_em, true) }}.
+          Protocol confirmed by {{ e.medico_nome }}, in Houston: the decision arrived on board at {{ hora(confirmacaoTerra.decidida_em, true) }}.
         </p>
         <ul>
-          <li>{{ d.seguras ? `Repouso e O₂ desde ${hora(d.seguras.quando, true)} (ações seguras do CMO)` : 'Repouso e O₂ 2 L/min' }}</li>
-          <li>ECG de 12 derivações</li>
-          <li v-if="!med">Antiarrítmico: só se a {{ e.medico_nome }} liberar, de Houston</li>
+          <li>{{ d.seguras ? `Rest and O₂ since ${hora(d.seguras.quando, true)} (CMO safe actions)` : 'Rest and O₂ 2 L/min' }}</li>
+          <li>12-lead ECG</li>
+          <li v-if="!med">Antiarrhythmic: only if {{ e.medico_nome }} releases it, from Houston</li>
           <li v-else-if="med.aplicada">
-            Antiarrítmico {{ med.dose }}: liberado pela {{ nome(med.liberada_por) }}, aplicado por {{ nome(med.aplicada_por) }} às
+            Antiarrhythmic {{ med.dose }}: released by {{ nome(med.liberada_por) }}, applied by {{ nome(med.aplicada_por) }} at
             {{ hora(med.aplicada_em, true) }}
           </li>
-          <li v-else>Liberação da {{ nome(med.liberada_por) }} chegou às {{ hora(med.quando, true) }}: {{ med.dose }}</li>
+          <li v-else>{{ nome(med.liberada_por) }}'s release arrived at {{ hora(med.quando, true) }}: {{ med.dose }}</li>
         </ul>
         <template v-if="med && !med.aplicada && e.estado === 'em_execucao'">
-          <div class="acoes"><button type="button" class="btn warn sm" @click="decidir('aplicar_medicacao')">Aplicar a dose prescrita</button></div>
-          <p class="meta">Você aplica a dose que a médica definiu. A dose não muda aqui.</p>
+          <div class="acoes"><button type="button" class="btn warn sm" @click="decidir('aplicar_medicacao')">Apply the prescribed dose</button></div>
+          <p class="meta">You apply the dose the physician set. The dose does not change here.</p>
         </template>
         <p v-if="!med && e.estado === 'em_execucao' && m.blackout" class="c-warn">{{ esperaTerra.texto }}</p>
       </template>
       <p v-else-if="ultimaDecisao">
-        Recusado pela {{ nome(ultimaDecisao.humano_id) }}, em Houston: falso alarme. A recusa virou rótulo para o próximo treino do M1.
+        Declined by {{ nome(ultimaDecisao.humano_id) }}, in Houston: false alarm. The decline became a label for the next M1 training run.
       </p>
 
       <div v-if="ordem" class="caixa ordem">
-        <h5>Ordem permanente {{ ordem.op.id }} · assinada pela {{ ordem.op.assinada_por_nome }} em {{ ordem.op.assinada_em }}</h5>
-        <p>{{ ordem.op.titulo }}: <b>{{ ordem.op.dose }}</b>. A dose não muda aqui.</p>
+        <h5>Standing order {{ ordem.op.id }} · signed by {{ ordem.op.assinada_por_nome }} on {{ ordem.op.assinada_em }}</h5>
+        <p>{{ ordem.op.titulo }}: <b>{{ ordem.op.dose }}</b>. The dose does not change here.</p>
         <ul class="criterios">
           <li v-for="[t, v] in ordem.criterios" :key="t" :class="v ? 'c-ok' : 'c-warn'">{{ v ? '✓' : '✗' }} {{ t }}</li>
         </ul>
         <div class="acoes">
-          <button type="button" class="btn warn sm" :disabled="!ordem.ok" @click="aplicarOrdem">Aplicar a dose da ordem permanente</button>
+          <button type="button" class="btn warn sm" :disabled="!ordem.ok" @click="aplicarOrdem">Apply the standing-order dose</button>
         </div>
         <p class="meta">{{ ordem.op.depois }}</p>
       </div>
@@ -184,82 +184,82 @@ const faseTempestade = computed(() =>
     <!-- ============ Arritmia com médico a bordo ============ -->
     <template v-else-if="e.tipo === 'arritmia'">
       <template v-if="e.estado === 'aguardando_humano'">
-        <p><b>Cosmo propõe um protocolo · confiança {{ Math.round((sugestao.confianca ?? 0) * 100) }}%</b> ({{ sugestao.versao_modelo }})</p>
+        <p><b>Cosmo proposes a protocol · confidence {{ Math.round((sugestao.confianca ?? 0) * 100) }}%</b> ({{ sugestao.versao_modelo }})</p>
         <ol>
-          <li>Interromper o esforço; {{ e.nome }} sentada em repouso.</li>
-          <li>O₂ por máscara a 2 L/min.</li>
-          <li>ECG de 12 derivações com o kit.</li>
-          <li>Desfibrilador de prontidão; reavaliar em 10 min.</li>
-          <li>Antiarrítmico do kit: só com a sua liberação, em passo separado.</li>
+          <li>Stop the effort; {{ e.nome }} seated at rest.</li>
+          <li>O₂ by mask at 2 L/min.</li>
+          <li>12-lead ECG with the kit.</li>
+          <li>Defibrillator on standby; reassess in 10 min.</li>
+          <li>Kit antiarrhythmic: only with your release, as a separate step.</li>
         </ol>
         <p>
-          Nada é aplicado sem a confirmação de um humano.
-          <b v-if="!meu" class="c-warn">Prazo vencido: escalonado para {{ e.responsavel_nome }}.</b>
+          Nothing is applied without a human confirmation.
+          <b v-if="!meu" class="c-warn">Deadline passed: escalated to {{ e.responsavel_nome }}.</b>
         </p>
         <div v-if="meu" class="acoes">
-          <button type="button" class="btn crit sm" @click="decidir('confirmar')">Confirmar protocolo</button>
-          <button type="button" class="btn sm" @click="decidir('assumir')">Assumir manualmente</button>
+          <button type="button" class="btn crit sm" @click="decidir('confirmar')">Confirm protocol</button>
+          <button type="button" class="btn sm" @click="decidir('assumir')">Take over manually</button>
           <button
             type="button"
             class="btn sm"
-            @click="decidir('recusar', { detalhe: { motivo: 'falso alarme, avaliado pelo oficial médico' } })"
+            @click="decidir('recusar', { detalhe: { motivo: 'false alarm, assessed by the medical officer' } })"
           >
-            Recusar: falso alarme
+            Decline: false alarm
           </button>
         </div>
       </template>
       <template v-else-if="(e.estado === 'em_execucao' || e.estado === 'resolvido') && primeiraDecisao">
         <p>
-          {{ d.conduta === 'atendimento manual' ? 'Atendimento manual' : 'Protocolo da Cosmo' }} confirmado por
-          {{ nome(primeiraDecisao.humano_id) }} às {{ hora(primeiraDecisao.decidida_em, true) }}.
+          {{ d.conduta === 'manual care' || d.conduta === 'atendimento manual' ? 'Manual care' : "Cosmo's protocol" }} confirmed by
+          {{ nome(primeiraDecisao.humano_id) }} at {{ hora(primeiraDecisao.decidida_em, true) }}.
         </p>
         <ul>
-          <li>Repouso e O₂ 2 L/min</li>
-          <li>ECG de 12 derivações</li>
+          <li>Rest and O₂ 2 L/min</li>
+          <li>12-lead ECG</li>
           <li>
-            {{ med ? `Antiarrítmico liberado: ${med.dose}, por ${nome(med.liberada_por)} às ${hora(med.quando, true)}` : 'Antiarrítmico: aguardando a sua liberação' }}
+            {{ med ? `Antiarrhythmic released: ${med.dose}, by ${nome(med.liberada_por)} at ${hora(med.quando, true)}` : 'Antiarrhythmic: waiting for your release' }}
           </li>
         </ul>
         <template v-if="!med && e.estado === 'em_execucao'">
           <form class="acoes" @submit.prevent="liberarMedicacao">
-            <input v-model="dose" class="entrada" placeholder="Dose (você define)" size="16" aria-label="Dose" />
+            <input v-model="dose" class="entrada" placeholder="Dose (you set it)" size="16" aria-label="Dose" />
             <input v-model="pin" class="entrada" placeholder="PIN" size="5" type="password" aria-label="PIN" />
-            <button type="submit" class="btn warn sm">Liberar medicação</button>
+            <button type="submit" class="btn warn sm">Release medication</button>
           </form>
-          <p class="meta">PIN de demonstração: 2026. Medicação nunca é automática.</p>
+          <p class="meta">Demo PIN: 2026. Medication is never automatic.</p>
         </template>
-        <p v-if="!d.parecer" class="meta">Houston recebe com o atraso da missão e revisa depois. A decisão é de bordo.</p>
+        <p v-if="!d.parecer" class="meta">Houston receives it with the mission delay and reviews later. The decision is onboard.</p>
       </template>
       <p v-else-if="primeiraDecisao">
-        Recusado por {{ nome(primeiraDecisao.humano_id) }}: falso alarme. A recusa virou rótulo para o próximo treino do M1.
+        Declined by {{ nome(primeiraDecisao.humano_id) }}: false alarm. The decline became a label for the next M1 training run.
       </p>
     </template>
 
     <!-- ============ Leitura suspeita ============ -->
     <template v-else-if="e.tipo === 'sensor_suspeito'">
       <p v-if="e.estado === 'confirmacao_astronauta'">
-        SpO₂ de {{ num(d.spo2) }}% com sinal suspeito. A Cosmo perguntou a {{ e.nome }} se o relógio está folgado. Ainda não é alarme.
+        SpO₂ of {{ num(d.spo2) }}% with a suspect signal. Cosmo asked {{ e.nome }} whether the watch is loose. Not an alarm yet.
       </p>
       <template v-else-if="e.estado === 'aguardando_humano'">
         <p>
-          SpO₂ de {{ num(d.spo2) }}% no relógio com sinal de baixa qualidade ({{ d.motivo ?? '' }}). Chegou aqui porque {{ d.escalou_por }}.
-          Sugestão da Cosmo: medir com o oxímetro de dedo do kit.
+          SpO₂ of {{ num(d.spo2) }}% on the watch with a low-quality signal ({{ d.motivo ?? '' }}). It arrived here because {{ d.escalou_por }}.
+          Cosmo's suggestion: measure with the kit finger oximeter.
         </p>
         <form class="acoes" @submit.prevent="decidir('registrar_kit', { detalhe: { spo2_kit: Number(kit) } })">
-          <input v-model="kit" class="entrada" size="4" inputmode="numeric" aria-label="SpO₂ medida no kit" />
-          <button type="submit" class="btn principal sm">Registrar medição do kit</button>
+          <input v-model="kit" class="entrada" size="4" inputmode="numeric" aria-label="SpO₂ measured with the kit" />
+          <button type="submit" class="btn principal sm">Record kit measurement</button>
         </form>
       </template>
-      <p v-else>{{ d.desfecho ?? '' }}. Virou rótulo para o M2.</p>
+      <p v-else>{{ d.desfecho ?? '' }}. It became a label for M2.</p>
     </template>
 
     <!-- ============ Tempestade solar ============ -->
     <template v-else-if="e.tipo === 'tempestade_solar'">
-      <p>Rota até o abrigo acesa automaticamente (nível 4, reversível). Situação: {{ faseTempestade }}.</p>
+      <p>Route to the shelter lit automatically (level 4, reversible). Status: {{ faseTempestade }}.</p>
       <div class="kv">
         <div v-for="t in tripulantes" :key="t.tripulante_id"><span>{{ t.nome }}</span><b>{{ num(t.dose_msv_dia, 2) }} mSv</b></div>
       </div>
-      <p class="meta">A decisão de abrigo é da comandante; você acompanha a dose.</p>
+      <p class="meta">The shelter decision is the commander's; you follow the dose.</p>
     </template>
 
     <!-- ============ Prontidão para a EVA ============ -->
@@ -269,90 +269,90 @@ const faseTempestade = computed(() =>
           <span>{{ nome(String(k)) }}</span><b :class="{ 'c-warn': Number(v) < 70 }">{{ v }}%</b>
         </div>
       </div>
-      <p>{{ d.resultado ? `Decisão da comandante: ${d.resultado}.` : `${d.motivo}. A decisão da escala é da comandante.` }}</p>
+      <p>{{ d.resultado ? `Commander's decision: ${d.resultado}.` : `${d.motivo}. The roster decision is the commander's.` }}</p>
     </template>
 
     <!-- ============ Dor de cabeça e CO₂ ============ -->
     <template v-else-if="e.tipo === 'dor_de_cabeca'">
       <p>
-        A Cosmo cruzou a queixa de {{ e.nome }} com o ar da cabine: CO₂ em {{ num(d.co2, 1) }} mmHg na hora da queixa (alvo abaixo de 3) e
-        mais {{ (d.outros_com_sintoma ?? []).length }} tripulantes com sintoma. Hipótese principal: CO₂ elevado. A descartar:
+        Cosmo matched {{ e.nome }}'s complaint with cabin air: CO₂ at {{ num(d.co2, 1) }} mmHg at the time of the complaint (target under 3) and
+        {{ (d.outros_com_sintoma ?? []).length }} more crew members with symptoms. Leading hypothesis: elevated CO₂. To rule out:
         {{ sugestao.alternativa }}.
       </p>
       <ul>
         <li>
-          {{ d.ar === 'feito' ? `✓ Ar ajustado pela Elena: ${num(m.cabine.co2, 1)} mmHg` : d.ar ? '… Elena ajustando os filtros de CO₂' : 'Ajuste do ar: pendente' }}
+          {{ d.ar === 'feito' ? `✓ Air adjusted by Elena: ${num(m.cabine.co2, 1)} mmHg` : d.ar ? '… Elena adjusting the CO₂ filters' : 'Air adjustment: pending' }}
         </li>
         <li>
           {{
             d.exame === 'feito'
-              ? '✓ Ultrassom ocular concluído; imagens enviadas a Houston para laudo'
+              ? '✓ Ocular ultrasound done; images sent to Houston for a reading'
               : d.exame
-                ? '… Ultrassom guiado em andamento'
+                ? '… Guided ultrasound in progress'
                 : terra
-                  ? `Ultrassom ocular: aguardando a aprovação da ${e.medico_nome}`
-                  : 'Ultrassom ocular: aguardando a sua aprovação'
+                  ? `Ocular ultrasound: waiting for ${e.medico_nome}'s approval`
+                  : 'Ocular ultrasound: waiting for your approval'
           }}
         </li>
       </ul>
       <template v-if="!fim">
         <div v-if="terra && e.estado === 'aguardando_humano'" class="caixa terra">
-          <h5>Decisão médica na Terra · {{ e.medico_nome }}</h5>
-          <p>Sem médico a bordo, o ultrassom ocular (SANS) é aprovado de Houston. O ajuste do ar não espera.</p>
-          <p v-if="d.seguras" class="c-ok">✓ Ações seguras em curso desde {{ hora(d.seguras.quando, true) }}: {{ d.seguras.acoes }}.</p>
+          <h5>Medical decision on Earth · {{ e.medico_nome }}</h5>
+          <p>With no physician on board, the ocular ultrasound (SANS) is approved from Houston. The air adjustment does not wait.</p>
+          <p v-if="d.seguras" class="c-ok">✓ Safe actions in progress since {{ hora(d.seguras.quando, true) }}: {{ d.seguras.acoes }}.</p>
           <div v-else-if="meu" class="acoes">
-            <button type="button" class="btn crit sm" @click="decidir('iniciar_seguras')">Iniciar ações seguras (repouso e ajuste do ar)</button>
+            <button type="button" class="btn crit sm" @click="decidir('iniciar_seguras')">Start safe actions (rest and air adjustment)</button>
           </div>
           <p :class="{ 'c-warn': esperaTerra.aviso }">{{ esperaTerra.texto }}</p>
         </div>
         <div v-else-if="!terra" class="acoes">
-          <button v-if="!d.ar" type="button" class="btn sm" @click="decidir('pedir_ajuste_ar')">Pedir ajuste do ar à Elena</button>
-          <button v-if="!d.exame" type="button" class="btn principal sm" @click="decidir('aprovar_exame')">Aprovar ultrassom guiado</button>
+          <button v-if="!d.ar" type="button" class="btn sm" @click="decidir('pedir_ajuste_ar')">Ask Elena to adjust the air</button>
+          <button v-if="!d.exame" type="button" class="btn principal sm" @click="decidir('aprovar_exame')">Approve guided ultrasound</button>
         </div>
       </template>
     </template>
 
     <!-- ============ Bem-estar (compartilhado com consentimento) ============ -->
     <template v-else-if="e.tipo === 'bem_estar'">
-      <p>{{ e.nome }} autorizou só você a ver este resumo, sem gravações: {{ d.padrao }}.</p>
+      <p>{{ e.nome }} authorized only you to see this summary, with no recordings: {{ d.padrao }}.</p>
       <div v-if="e.estado === 'em_execucao'" class="acoes">
-        <button type="button" class="btn sm" @click="decidir('marcar_conversa', { detalhe: { hora: '19:00' } })">Marcar conversa às 19:00</button>
+        <button type="button" class="btn sm" @click="decidir('marcar_conversa', { detalhe: { hora: '19:00' } })">Schedule a conversation at 19:00</button>
       </div>
-      <p v-else-if="d.conversa">Conversa marcada às {{ d.conversa }}.</p>
+      <p v-else-if="d.conversa">Conversation scheduled at {{ d.conversa }}.</p>
     </template>
 
     <!-- ============ Modo noite ============ -->
     <p v-else-if="e.tipo === 'modo_noite'">
-      Ação de nível 4, reversível:
-      {{ e.estado === 'agendado' ? 'agendada, com janela de veto' : e.estado === 'aplicado' ? 'aplicada, pode ser desfeita' : d.desfecho || 'encerrada' }}.
+      Level 4 action, reversible:
+      {{ e.estado === 'agendado' ? 'scheduled, with a veto window' : e.estado === 'aplicado' ? 'applied, can be undone' : d.desfecho || 'closed' }}.
     </p>
 
     <!-- Explicação e parecer (arritmia) -->
     <template v-if="e.tipo === 'arritmia'">
       <div v-if="e.estado === 'aguardando_humano'" class="acoes">
         <button type="button" class="btn sm" @click="alternarExplicacao">
-          {{ explicacao ? 'Ocultar explicação' : 'Por que a Cosmo sugeriu isso?' }}
+          {{ explicacao ? 'Hide explanation' : 'Why did Cosmo suggest this?' }}
         </button>
       </div>
       <div v-if="explicacao" class="caixa explica">
-        <b>Evidências que mais pesaram</b><br />{{ (explicacao.evidencias ?? []).join(' · ') }}<br />
-        <b>Alternativa a considerar</b><br />{{ explicacao.alternativa }}<br />
-        <b>Protocolo citado</b><br />{{ explicacao.protocolo?.titulo }}: {{ explicacao.protocolo?.trecho }}<br /><i>{{ explicacao.protocolo?.fonte }}</i><br />
-        <b>Modelos</b><br />
+        <b>Evidence that weighed most</b><br />{{ (explicacao.evidencias ?? []).join(' · ') }}<br />
+        <b>Alternative to consider</b><br />{{ explicacao.alternativa }}<br />
+        <b>Protocol cited</b><br />{{ explicacao.protocolo?.titulo }}: {{ explicacao.protocolo?.trecho }}<br /><i>{{ explicacao.protocolo?.fonte }}</i><br />
+        <b>Models</b><br />
         <template v-for="x in explicacao.modelos ?? []" :key="x">{{ x }}<br /></template>
       </div>
       <div v-if="d.parecer" class="caixa explica">
-        <b>Parecer de Houston</b> (revisão, não comando)<br />{{ d.parecer.texto }}<br />
-        <i>Enviado {{ hora(d.parecer.enviado_em, true) }} · chegou a bordo {{ hora(d.parecer.recebido_em, true) }}</i>
+        <b>Houston opinion</b> (a review, not a command)<br />{{ d.parecer.texto }}<br />
+        <i>Sent {{ hora(d.parecer.enviado_em, true) }} · arrived on board {{ hora(d.parecer.recebido_em, true) }}</i>
       </div>
       <p v-if="e.estado === 'resolvido'" class="c-ok">
-        Quadro resolvido: sem FA no M1 e SpO₂ fora da faixa crítica por 10 leituras seguidas.
+        Case resolved: no AF on M1 and SpO₂ out of the critical band for 10 readings in a row.
       </p>
     </template>
 
     <p class="meta rodape-evento">
-      nível {{ e.nivel_autonomia }} · responsável: {{ e.responsavel_nome }} · aberto {{ hora(e.gerado_em, true) }}
-      <template v-if="e.escalonamentos"> · {{ e.escalonamentos }} escalonamento(s)</template>
+      level {{ e.nivel_autonomia }} · owner: {{ e.responsavel_nome }} · opened {{ hora(e.gerado_em, true) }}
+      <template v-if="e.escalonamentos"> · {{ e.escalonamentos }} escalation(s)</template>
     </p>
   </article>
 </template>

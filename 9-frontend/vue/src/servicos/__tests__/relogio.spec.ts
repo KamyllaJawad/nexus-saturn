@@ -53,15 +53,15 @@ const ev = (p: Partial<ApiEvento>): ApiEvento => ({
 
 describe('mostrador', () => {
   it('em rotina, "No seu padrão"; fora do padrão, o sinal e a direção', () => {
-    expect(motivo(base)).toBe('No seu padrão')
+    expect(motivo(base)).toBe('Within your pattern')
     const r = { ...base, eu: { ...base.eu, metricas: { spo2: { z: -3, faixa: 'critico' as const }, fc: { z: 2, faixa: 'atencao' as const } } } }
-    expect(motivo(r)).toBe('SpO₂ baixa e FC alta')
+    expect(motivo(r)).toBe('SpO₂ low and HR high')
   })
 
   it('emergência deixa o relógio crítico', () => {
     const m = paraMostrador({ ...base, emergencia: true })
     expect(m.nivel).toBe(2)
-    expect(m.estado.motivo).toBe('Alerta médico')
+    expect(m.estado.motivo).toBe('Medical alert')
   })
 
   it('o ciclo aparece só no trecho do calendário e sem método', () => {
@@ -69,7 +69,7 @@ describe('mostrador', () => {
     const m = paraMostrador({ ...base, ciclo: { na_janela: true, aviso_dias: 2, privado: true } })
     expect(m.ciclo).toEqual({ aviso: '2d' })
     expect(JSON.stringify(m)).not.toMatch(/pilula|pílula|lútea/i)
-    expect(m.missao).toBe('Marte')
+    expect(m.missao).toBe('Mars')
   })
 })
 
@@ -80,10 +80,10 @@ describe('notificações do pulso', () => {
 
   it('ciclo pergunta antes e só depois oferece contar', () => {
     const antes = notificacao({ ...base, pendencias: [ev({ dados: { aviso_dias: 2 } })] })!
-    expect(antes.texto).toContain('Em 2 dia(s)')
-    expect(antes.botoes.map((b) => b.rotulo)).toEqual(['Estou sentindo', 'Estou bem'])
+    expect(antes.texto).toContain('In 2 day(s)')
+    expect(antes.botoes.map((b) => b.rotulo)).toEqual(['I am feeling it', 'I am fine'])
     const depois = notificacao({ ...base, pendencias: [ev({ dados: { sintoma: true } })] })!
-    expect(depois.botoes.map((b) => b.rotulo)).toContain('Contar ao Dr. Marcus')
+    expect(depois.botoes.map((b) => b.rotulo)).toContain('Tell Dr. Marcus')
   })
 
   it('sem médico a bordo, o ciclo só vai à médica da Terra', () => {
@@ -91,8 +91,8 @@ describe('notificações do pulso', () => {
       ...base,
       pendencias: [ev({ dados: { sintoma: true }, medico_local: 'terra', medico_nome: 'Dra. Rivera' })],
     })!
-    expect(n.texto).toContain('O CMO e a família não veem')
-    expect(n.botoes.map((b) => b.rotulo)).toContain('Contar só à Dra. Rivera')
+    expect(n.texto).toContain('The CMO and the family do not')
+    expect(n.botoes.map((b) => b.rotulo)).toContain('Tell only Dra. Rivera')
   })
 
   it('o alerta de FA vem antes de uma pergunta do ciclo ainda aberta', () => {
@@ -103,7 +103,7 @@ describe('notificações do pulso', () => {
       acompanhando: [ev({ id: 'ev-fa', tipo: 'arritmia', classe: 'evento', responsavel_id: 'marcus' })],
     })!
     expect(n.id).toBe('ev-fa')
-    expect(n.etiqueta).toBe('Alerta médico')
+    expect(n.etiqueta).toBe('Medical alert')
   })
 
   it('arritmia acompanhada: alerta sem botão de cancelar', () => {

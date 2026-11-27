@@ -110,7 +110,7 @@
           "sdnn": 0.029,
           "fracao_fora_da_mediana": 0.023
         },
-        "meta": "F1 da classe FA >= 0,75 no teste",
+        "meta": "AF class F1 >= 0.75 on the test set",
         "bateu_meta": false,
         "n_treino": 5770,
         "n_validacao": 1236,
@@ -154,7 +154,7 @@
             ]
           ]
         },
-        "meta": "recall de suspeito >= 0,9 no teste",
+        "meta": "suspect recall >= 0.9 on the test set",
         "bateu_meta": true,
         "n_treino": 7367,
         "n_teste": 1585,
@@ -163,7 +163,7 @@
     },
     "m3-z": {
       "versao": "m3-z-0.1",
-      "algoritmo": "mediana e MAD por tripulante",
+      "algoritmo": "median and MAD per crew member",
       "metricas": {
         "sinais": [
           "fc",
@@ -182,7 +182,7 @@
     },
     "m3-if": {
       "versao": "m3-if-0.1",
-      "algoritmo": "RobustScaler + IsolationForest(200) por tripulante, 5 sinais + desvio conjunto, persistência de 5 leituras",
+      "algoritmo": "RobustScaler + IsolationForest(200) per crew member, 5 signals + joint deviation, persistence of 5 readings",
       "metricas": {
         "por_tripulante": {
           "sarah": {
@@ -239,9 +239,9 @@
           "total": 5,
           "acima_do_limiar": 5
         },
-        "meta": "no máximo 1 alarme por pessoa por dia simulado; >= 90% dos desvios combinados em 3 ou mais sinais",
+        "meta": "at most 1 alarm per person per simulated day; >= 90% of combined deviations in 3 or more signals",
         "bateu_meta": true,
-        "limitacao": "Desvio em só 2 sinais fica dentro da nuvem normal da pessoa; o número medido está em recall_desvio_em_2_sinais."
+        "limitacao": "A deviation in only 2 signals stays inside the person's normal cloud; the measured number is in recall_desvio_em_2_sinais."
       }
     }
   }

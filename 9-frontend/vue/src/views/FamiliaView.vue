@@ -60,9 +60,9 @@ const acao = (tipo: 'brinde' | 'corrida' | 'mensagem') =>
 type Aba = 'inicio' | 'elo' | 'mensagens'
 const aba = ref<Aba>('inicio')
 const ABAS = [
-  { id: 'inicio' as const, rotulo: 'Início', icone: House },
-  { id: 'elo' as const, rotulo: 'Elo', icone: Leaf },
-  { id: 'mensagens' as const, rotulo: 'Mensagens', icone: MessageCircle },
+  { id: 'inicio' as const, rotulo: 'Home', icone: House },
+  { id: 'elo' as const, rotulo: 'Link', icone: Leaf },
+  { id: 'mensagens' as const, rotulo: 'Messages', icone: MessageCircle },
 ]
 
 // Hora do celular (na Terra)
@@ -70,7 +70,7 @@ const agora = ref(new Date())
 const idRelogio = window.setInterval(() => (agora.value = new Date()), 10_000)
 onUnmounted(() => window.clearInterval(idRelogio))
 const horaCelular = computed(() =>
-  agora.value.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+  agora.value.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
 )
 
 // Destaque da tela inicial: sem sinal, abrigo por tempestade solar, equipe médica ou tudo bem.
@@ -81,31 +81,31 @@ const heroi = computed(() => {
     return {
       tipo: 'escuro' as const,
       icone: WifiOff,
-      titulo: 'Sem sinal da nave por enquanto',
+      titulo: 'No signal from the ship for now',
       texto: f.frase,
     }
   const ultima = f.ultimas[0]?.frase ?? ''
-  if (/abrigo/.test(ultima) && !/saiu do abrigo|já saiu/.test(ultima))
+  if (/shelter/.test(ultima) && !/left the shelter/.test(ultima))
     return {
       tipo: 'escuro' as const,
       icone: Radiation,
-      titulo: 'A tripulação está no abrigo por precaução',
+      titulo: 'The crew is in the shelter as a precaution',
       texto:
-        'Uma tempestade solar está passando. A nave tem um abrigo com proteção extra, e ir para lá é procedimento de rotina. Todos estão bem.',
+        'A solar storm is passing. The ship has a shelter with extra shielding, and going there is routine. Everyone is well.',
     }
-  if (f.frase.includes('equipe médica'))
+  if (f.frase.includes('medical team'))
     return {
       tipo: 'medico' as const,
       icone: ShieldCheck,
-      titulo: 'A Sarah está sendo acompanhada pela equipe médica',
+      titulo: 'Sarah is being looked after by the medical team',
       texto:
-        'Detalhes de saúde ficam entre a tripulação e os médicos da NASA. A NASA vai entrar em contato com novidades.',
+        'Health details stay between the crew and the NASA physicians. NASA will be in touch with news.',
     }
   return {
     tipo: 'ok' as const,
     icone: null,
-    titulo: 'A Sarah está bem',
-    texto: `As notícias da nave chegam com ${f.atraso} de atraso, o tempo que o sinal leva para viajar até aqui.`,
+    titulo: 'Sarah is well',
+    texto: `News from the ship arrives with a ${f.atraso} delay, the time the signal takes to travel here.`,
   }
 })
 const outros = computed(() =>
@@ -117,17 +117,17 @@ const habitos = computed(() =>
   (d.value?.enviadas ?? []).filter((p) => /corrida|brinde/i.test(p.rotulo)),
 )
 const TITULO_BRINDE: Record<string, string> = {
-  novo: 'Beba junto com a Sarah',
-  fila: 'Convite guardado: sem sinal',
-  enviado: 'Convite a caminho da nave',
-  chegou: 'A Sarah recebeu seu convite',
-  feito: 'A Sarah brindou de volta!',
+  novo: 'Drink with Sarah',
+  fila: 'Invite saved: no signal',
+  enviado: 'Invite on its way to the ship',
+  chegou: 'Sarah received your invite',
+  feito: 'Sarah toasted back!',
 }
 const ETAPAS = [
-  'Você convidou',
-  'Chegou ao relógio da Sarah',
-  'A Sarah brindou',
-  'A resposta chegou aqui',
+  'You invited',
+  "It reached Sarah's watch",
+  'Sarah toasted',
+  'The reply arrived here',
 ]
 // Em que etapa está o brinde (0 a 4). "A Sarah brindou" só aparece quando a resposta chega.
 const etapa = computed(() => {
@@ -136,10 +136,10 @@ const etapa = computed(() => {
 })
 const situacao = (p: Pacote) =>
   p.estado === 'entregue'
-    ? `Entregue · ${hora(p.entregue_em)}`
+    ? `Delivered · ${hora(p.entregue_em)}`
     : p.estado === 'fila'
-      ? 'Na fila: sem sinal'
-      : `A caminho · chega em ${p.falta_s ?? '…'} s`
+      ? 'Queued: no signal'
+      : `On the way · arrives in ${p.falta_s ?? '…'} s`
 
 // Mensagens: o que a família mandou e o que chegou da nave, em ordem de tempo.
 const conversa = computed(() => {
@@ -158,7 +158,7 @@ const conversa = computed(() => {
     de: 'ela' as const,
     texto: u.frase,
     quando: u.gerado_em,
-    nota: `Recebido · ${hora(u.recebido_em)}`,
+    nota: `Received · ${hora(u.recebido_em)}`,
     fila: false,
   }))
   return [...dela, ...minhas].sort((a, b) => a.quando.localeCompare(b.quando))
@@ -179,13 +179,13 @@ const conversa = computed(() => {
         <header class="app">
           <div class="logo"><Orbit :size="18" aria-hidden="true" /></div>
           <div>
-            <b>Terra-Órbita</b>
-            <small>Família da Sarah · Houston</small>
+            <b>Earth-Orbit</b>
+            <small>Sarah's family · Houston</small>
           </div>
         </header>
 
         <div class="corpo">
-          <p v-if="!d" class="pc nota">Aguardando notícias da nave (a API não respondeu).</p>
+          <p v-if="!d" class="pc nota">Waiting for news from the ship (the API did not respond).</p>
 
           <!-- ================= Início ================= -->
           <template v-else-if="aba === 'inicio'">
@@ -199,7 +199,7 @@ const conversa = computed(() => {
                 aria-hidden="true"
               />
               <div>
-                <p class="olho">Sarah · Comandante</p>
+                <p class="olho">Sarah · Commander</p>
                 <h4>{{ heroi.titulo }}</h4>
                 <p>{{ heroi.texto }}</p>
               </div>
@@ -209,17 +209,17 @@ const conversa = computed(() => {
               <div v-for="[k, v] in outros" :key="k" class="mini">
                 <UserRound :size="16" class="c-acento" aria-hidden="true" />
                 <b>{{ nome(k) }}</b
-                ><span>{{ v === 'bem' ? 'Está bem' : 'Com a equipe médica' }}</span>
+                ><span>{{ v === 'well' ? 'Is well' : 'With the medical team' }}</span>
               </div>
               <div class="mini">
                 <Leaf :size="16" class="c-ok" aria-hidden="true" />
-                <b>Estufa nível {{ d.elo.estufa_nivel }}</b
-                ><span>{{ d.elo.estufa_pct }}% saudável</span>
+                <b>Greenhouse level {{ d.elo.estufa_nivel }}</b
+                ><span>{{ d.elo.estufa_pct }}% healthy</span>
               </div>
             </div>
 
             <section class="pc">
-              <p class="olho">Últimas da nave</p>
+              <p class="olho">Latest from the ship</p>
               <div class="feed">
                 <div v-for="(u, i) in d.ultimas.slice(0, 4)" :key="i" class="feed-i">
                   <Check :size="14" class="c-acento" aria-hidden="true" />
@@ -227,13 +227,13 @@ const conversa = computed(() => {
                     >{{ u.frase }} <span class="hora">· {{ hora(u.recebido_em) }}</span></span
                   >
                 </div>
-                <div v-if="!d.ultimas.length" class="feed-i fraco">Nada novo por enquanto.</div>
+                <div v-if="!d.ultimas.length" class="feed-i fraco">Nothing new for now.</div>
               </div>
             </section>
             <p class="linha-status">
               <Orbit :size="14" class="c-acento" aria-hidden="true" />
-              Atraso {{ d.atraso
-              }}<template v-if="d.dado_de"> · notícia de {{ hora(d.dado_de) }}</template>
+              Delay {{ d.atraso
+              }}<template v-if="d.dado_de"> · news from {{ hora(d.dado_de) }}</template>
             </p>
           </template>
 
@@ -241,30 +241,30 @@ const conversa = computed(() => {
           <template v-else-if="aba === 'elo'">
             <!-- Brinde hídrico Terra–órbita: a relação do celular com o relógio da Sarah -->
             <section class="pc brinde" :class="{ celebra: d.elo.brinde === 'feito' }">
-              <p class="olho">Brinde hídrico Terra–órbita</p>
+              <p class="olho">Earth–orbit hydration toast</p>
               <h4 class="com-icone">
                 <Droplet :size="16" class="c-agua" aria-hidden="true" />
                 {{ TITULO_BRINDE[d.elo.brinde ?? 'novo'] }}
               </h4>
               <p v-if="!d.elo.brinde">
-                Beba 250 ml e convide a Sarah a beber junto. O convite chega ao relógio dela em
+                Drink 250 ml and invite Sarah to drink with you. The invite reaches her watch in
                 {{ d.atraso }}.
               </p>
               <p v-else-if="d.elo.brinde === 'fila'" class="c-warn">
-                Sem sinal agora. O convite fica guardado e sai quando o contato voltar.
+                No signal right now. The invite stays saved and leaves when contact returns.
               </p>
               <p v-else-if="d.elo.brinde === 'enviado'">
-                Chega ao relógio da Sarah em <b>{{ d.elo.brinde_falta_s ?? '…' }} s</b>.
+                It reaches Sarah's watch in <b>{{ d.elo.brinde_falta_s ?? '…' }} s</b>.
               </p>
               <p v-else-if="d.elo.brinde === 'chegou'">
-                O convite já está no relógio dela. Quando ela beber, a resposta viaja de volta para
-                cá ({{ d.atraso }}).
+                The invite is already on her watch. When she drinks, the reply travels back
+                here ({{ d.atraso }}).
               </p>
               <p v-else>
-                Você e a Sarah beberam juntas, cada uma no seu planeta. A estufa cresceu.
+                You and Sarah drank together, each on your own planet. The greenhouse grew.
               </p>
 
-              <ol class="etapas" aria-label="Etapas do brinde">
+              <ol class="etapas" aria-label="Toast steps">
                 <li
                   v-for="(e, n) in ETAPAS"
                   :key="e"
@@ -276,7 +276,7 @@ const conversa = computed(() => {
               </ol>
 
               <button v-if="!d.elo.brinde" type="button" class="botao agua" @click="acao('brinde')">
-                Brindar com a Sarah
+                Toast with Sarah
               </button>
               <button
                 v-else-if="d.elo.brinde === 'feito'"
@@ -284,48 +284,48 @@ const conversa = computed(() => {
                 class="botao fantasma"
                 @click="acao('brinde')"
               >
-                Brindar de novo
+                Toast again
               </button>
             </section>
             <section class="pc">
-              <p class="olho">Estufa da tripulação · nível {{ d.elo.estufa_nivel }}</p>
+              <p class="olho">Crew greenhouse · level {{ d.elo.estufa_nivel }}</p>
               <h4 class="com-icone">
-                <Leaf :size="16" class="c-ok" aria-hidden="true" /> Ecossistema
-                {{ d.elo.estufa_pct }}% saudável
+                <Leaf :size="16" class="c-ok" aria-hidden="true" /> Ecosystem
+                {{ d.elo.estufa_pct }}% healthy
               </h4>
               <div class="barra-t"><i :style="{ width: `${d.elo.estufa_pct}%` }"></i></div>
               <p>
-                Hábitos saudáveis da tripulação e das famílias fazem a estufa crescer. Ninguém joga
-                sozinho e ninguém perde.
+                Healthy habits from the crew and the families make the greenhouse grow. No one plays
+                alone and no one loses.
               </p>
             </section>
 
             <section class="pc">
-              <p class="olho">Desafio da semana · família + tripulação</p>
-              <h4>Corrida Terra–órbita</h4>
+              <p class="olho">Challenge of the week · family + crew</p>
+              <h4>Earth–orbit run</h4>
               <p>
-                {{ d.elo.corrida }} A esteira da Sarah e as corridas da família somam no mesmo
-                desafio.
+                {{ d.elo.corrida }} Sarah's treadmill and the family's runs add up on the same
+                challenge.
               </p>
             </section>
 
             <section class="pc">
-              <p class="olho">Hábitos da família hoje</p>
+              <p class="olho">Family habits today</p>
               <div class="habitos">
                 <div v-for="p in habitos" :key="p.id" class="habito">
                   <span>{{ p.rotulo }}</span
                   ><b>{{
                     p.estado === 'entregue'
-                      ? 'chegou à nave'
+                      ? 'reached the ship'
                       : p.estado === 'fila'
-                        ? 'na fila'
-                        : 'a caminho'
+                        ? 'queued'
+                        : 'on the way'
                   }}</b>
                 </div>
-                <p v-if="!habitos.length" class="fraco">Nenhum hábito registrado ainda.</p>
+                <p v-if="!habitos.length" class="fraco">No habit logged yet.</p>
               </div>
               <button type="button" class="botao fantasma" @click="acao('corrida')">
-                <Footprints :size="15" aria-hidden="true" /> Registrar corrida do Lucas · 5 km
+                <Footprints :size="15" aria-hidden="true" /> Log Lucas's run · 5 km
               </button>
             </section>
           </template>
@@ -333,26 +333,26 @@ const conversa = computed(() => {
           <!-- ================= Mensagens ================= -->
           <template v-else>
             <section class="pc">
-              <p class="olho">Conversa com a Sarah</p>
-              <p>Cada mensagem leva {{ d.atraso }} para chegar.</p>
+              <p class="olho">Conversation with Sarah</p>
+              <p>Each message takes {{ d.atraso }} to arrive.</p>
             </section>
             <div class="conversa">
               <div v-for="(m, i) in conversa" :key="i" class="bolha" :class="m.de">
                 {{ m.texto }}<small :class="{ fila: m.fila }">{{ m.nota }}</small>
               </div>
               <div v-if="!conversa.length" class="bolha ela">
-                Oi, família! Treino feito por hoje.<small>Ontem · 21:10</small>
+                Hi, family! Workout done for today.<small>Yesterday · 21:10</small>
               </div>
             </div>
             <button type="button" class="botao" @click="acao('mensagem')">
-              <Mic :size="15" aria-hidden="true" /> Enviar áudio do Lucas
+              <Mic :size="15" aria-hidden="true" /> Send Lucas's audio
             </button>
           </template>
 
           <p v-if="feed.erro.value" class="pc erro" role="alert">{{ feed.erro.value }}</p>
         </div>
 
-        <nav class="abas" aria-label="Seções do app">
+        <nav class="abas" aria-label="App sections">
           <button
             v-for="a in ABAS"
             :key="a.id"
@@ -366,8 +366,8 @@ const conversa = computed(() => {
       </div>
     </div>
     <p v-if="!embutida" class="legenda">
-      A família recebe frases prontas, com o atraso da missão. Nunca sinais vitais, diagnóstico,
-      humor ou ciclo.
+      The family receives ready-made phrases, with the mission delay. Never vital signs, a diagnosis,
+      mood, or cycle.
     </p>
   </main>
 </template>
@@ -378,6 +378,8 @@ const conversa = computed(() => {
   flex-direction: column;
   align-items: center;
   gap: 16px;
+  width: 100%;
+  max-width: 100%;
   padding: 24px 16px;
 }
 .familia.embutida {

@@ -13,7 +13,7 @@
       "estado": "ativo",
       "lote": "lote-20261114-183708",
       "treinado_em": "2026-11-14T18:37:38Z",
-      "aprovado_por": "lote inicial (pré-voo)"
+      "aprovado_por": "initial batch (pre-flight)"
     },
     {
       "versao": "qualidade-0.2",
@@ -21,7 +21,7 @@
       "estado": "ativo",
       "lote": "lote-20261114-183708",
       "treinado_em": "2026-11-14T18:37:38Z",
-      "aprovado_por": "lote inicial (pré-voo)"
+      "aprovado_por": "initial batch (pre-flight)"
     },
     {
       "versao": "m3-z-0.1",
@@ -29,7 +29,7 @@
       "estado": "ativo",
       "lote": "lote-20261114-183708",
       "treinado_em": "2026-11-14T18:37:38Z",
-      "aprovado_por": "lote inicial (pré-voo)"
+      "aprovado_por": "initial batch (pre-flight)"
     },
     {
       "versao": "m3-if-0.1",
@@ -37,7 +37,7 @@
       "estado": "ativo",
       "lote": "lote-20261114-183708",
       "treinado_em": "2026-11-14T18:37:41Z",
-      "aprovado_por": "lote inicial (pré-voo)"
+      "aprovado_por": "initial batch (pre-flight)"
     }
   ]
 }

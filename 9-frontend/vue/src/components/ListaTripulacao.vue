@@ -6,11 +6,11 @@ defineProps<{ tripulantes: Tripulante[] }>()
 
 const selecionado = defineModel<string>({ required: true })
 
-const NOMES_NIVEL = ['ótimo', 'atenção', 'crítico']
+const NOMES_NIVEL = ['optimal', 'caution', 'critical']
 </script>
 
 <template>
-  <nav class="lista" aria-label="Tripulação">
+  <nav class="lista" aria-label="Crew">
     <button
       v-for="t in tripulantes"
       :key="t.id"

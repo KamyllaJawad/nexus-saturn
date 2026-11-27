@@ -3,7 +3,7 @@ import type { Tripulante } from '@/mocks/tripulacao'
 
 defineProps<{ tripulante: Tripulante }>()
 
-const NOMES = ['Ótimo', 'Atenção', 'Crítico']
+const NOMES = ['Optimal', 'Caution', 'Critical']
 </script>
 
 <template>

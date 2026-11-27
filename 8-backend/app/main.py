@@ -91,7 +91,7 @@ def _missao() -> dict:
                 ordem_permanente=dict(ORDEM_PERMANENTE, assinada_por_nome=nome_de(ORDEM_PERMANENTE["assinada_por"]),
                                       em_vigor=s.medico_local == "terra", vale_agora=s.medico_local == "terra" and s.link.blackout),
                 perfis={k: v["rotulo"] for k, v in MISSOES.items()},
-                aviso="Protótipo experimental com dados simulados. Não é dispositivo médico.")
+                aviso="Experimental prototype with simulated data. Not a medical device.")
 
 
 def _visivel_bordo(e) -> bool:
@@ -112,7 +112,7 @@ def _hormonal_bordo(tid: str, compartilhados: list) -> dict | None:
     if s.medico_local != "bordo" or not s.pessoas[tid]["analise"]["ficha"]["calendario"]:
         return None
     if any(e["tipo"] == "ciclo" and e["tripulante_id"] == tid for e in compartilhados):
-        return dict(compartilhado=True, resumo="pode ter cólica, inchaço ou humor mais baixo e pediu cuidado leve")
+        return dict(compartilhado=True, resumo="may have cramps, bloating, or a lower mood and asked for light care")
     return dict(compartilhado=False)
 
 
@@ -283,8 +283,8 @@ def respiracao(h: Habito):
     s = sim()
     with s.trava:
         if _pessoa(h.tripulante_id) == "sarah":
-            s.missao_feita("respiracao", "Escudo mental")
-        s.avisar(h.tripulante_id, "Respiração concluída")
+            s.missao_feita("respiracao", "Mental shield")
+        s.avisar(h.tripulante_id, "Breathing done")
     return dict(ok=True)
 
 
@@ -297,17 +297,17 @@ class Recado(BaseModel):
 def relogio_enviar(r: Recado):
     s = sim()
     nome = TRIPULACAO[_pessoa(r.tripulante_id)]["nome"]
-    opcoes = dict(sos=(f"SOS de {nome}: rajada de ECG bruto + sinais", 1, ["houston"], None, 3.2),
-                  sincronia=("Telemetria contínua: agregado de 1 minuto", 2, ["houston"], None, 1.8),
-                  recado_familia=(f"Recado de {nome} para a família", 3, ["familia"], f"Recado da {nome}: \"Tudo bem por aqui. Saudades de vocês!\"", 0.1),
-                  incentivo=(f"Incentivo de {nome} para o Lucas", 4, ["familia"], f"A {nome} mandou um incentivo: \"Arrasou na corrida, filho!\"", 0.1))
+    opcoes = dict(sos=(f"SOS from {nome}: burst of raw ECG + signals", 1, ["houston"], None, 3.2),
+                  sincronia=("Continuous telemetry: 1-minute aggregate", 2, ["houston"], None, 1.8),
+                  recado_familia=(f"Note from {nome} to the family", 3, ["familia"], f"Note from {nome}: \"All well here. Miss you!\"", 0.1),
+                  incentivo=(f"Cheer from {nome} for Lucas", 4, ["familia"], f"{nome} sent a cheer: \"You crushed that run!\"", 0.1))
     if r.tipo not in opcoes:
         raise HTTPException(400, "tipo desconhecido")
     rot, prio, dest, frase, mb = opcoes[r.tipo]
     with s.trava:
         p = s.link.enviar("up", rot, prioridade=prio, destinos=dest, frase_familia=frase, gerado_em=s.agora_iso(), tamanho_mb=mb)
         if r.tipo == "sos":  # nível 4: o SOS vai para a frente da fila, e isso fica registrado
-            registro.auditar("pacote", p["id"], None, "fila P1", r.tripulante_id, dict(acao="SOS na frente da fila"))
+            registro.auditar("pacote", p["id"], None, "fila P1", r.tripulante_id, dict(acao="SOS to the front of the queue"))
         return s.link.publico(p)
 
 
@@ -436,8 +436,8 @@ def houston():
 # Decisões que a médica de voo toma do console quando não há médico a bordo.
 ACOES_TERRA = dict(arritmia={"confirmar", "recusar", "liberar_medicacao"},
                    dor_de_cabeca={"confirmar", "aprovar_exame", "recusar"}, bem_estar={"marcar_conversa"})
-ROTULO_TERRA = dict(confirmar="protocolo confirmado", recusar="recusado: falso alarme", liberar_medicacao="antiarrítmico liberado, dose definida",
-                    aprovar_exame="ultrassom ocular aprovado", marcar_conversa="conversa privada marcada")
+ROTULO_TERRA = dict(confirmar="protocol confirmed", recusar="declined: false alarm", liberar_medicacao="antiarrhythmic released, dose set",
+                    aprovar_exame="ocular ultrasound approved", marcar_conversa="private conversation scheduled")
 
 
 class DecisaoTerra(BaseModel):
@@ -459,34 +459,34 @@ def houston_decisao(d: DecisaoTerra):
                                                nome=c["nome"]) for c in _compartilhados_terra()})
         e = conhecido.get(d.evento_id)
         if not e:
-            raise HTTPException(409, "Houston ainda não recebeu esse evento")
+            raise HTTPException(409, "Houston has not received this event yet")
         if e.get("medico_local") != "terra":
-            raise HTTPException(409, "Este evento nasceu com médico a bordo: quem decide é o Dr. Marcus. Daqui vai parecer, não comando.")
+            raise HTTPException(409, "This event started with a physician on board: Dr. Marcus decides. From here it is an opinion, not a command.")
         if d.acao not in ACOES_TERRA.get(e["tipo"], set()):
-            raise HTTPException(400, f"'{d.acao}' não é decisão de Houston para {e['tipo']}")
+            raise HTTPException(400, f"'{d.acao}' is not a Houston decision for {e['tipo']}")
         if s.link.blackout:
-            raise HTTPException(409, "Sem sinal: a decisão não tem como chegar. A bordo, o CMO segue só os protocolos pré-aprovados; "
-                                     "a liberação de medicação fica bloqueada até o contato voltar e, na FA, vale a ordem permanente "
-                                     f"{ORDEM_PERMANENTE['id']} que você assinou antes do voo.")
+            raise HTTPException(409, "No signal: the decision cannot get through. On board, the CMO follows only the pre-approved protocols; "
+                                     "medication release stays blocked until contact returns and, for AF, standing order "
+                                     f"{ORDEM_PERMANENTE['id']} that you signed before the flight applies.")
         if e["estado"] in FINAIS:
-            raise HTTPException(409, "Pelo último pacote, esse evento já foi encerrado a bordo")
+            raise HTTPException(409, "By the last packet, this event was already closed on board")
         if (e.get("medicacao") or {}).get("via") == "ordem_permanente":
-            raise HTTPException(409, f"Sem sinal, o CMO já usou a ordem permanente {ORDEM_PERMANENTE['id']} neste evento: "
-                                     "a dose foi aplicada. Daqui vai parecer, para revisão.")
+            raise HTTPException(409, f"With no signal, the CMO already used standing order {ORDEM_PERMANENTE['id']} in this event: "
+                                     "the dose was applied. From here it is an opinion, for review.")
         minhas = [x for x in s.decisoes_terra if x["evento_id"] == d.evento_id and x["estado"] != "não aplicada"]
         if any(x["acao"] == d.acao for x in minhas):
-            raise HTTPException(409, "Essa decisão já foi enviada")
+            raise HTTPException(409, "That decision was already sent")
         if d.acao in ("confirmar", "recusar") and any(x["acao"] in ("confirmar", "recusar") for x in minhas):
-            raise HTTPException(409, "A conduta deste evento já foi enviada; a próxima mudança é um novo evento ou um parecer")
+            raise HTTPException(409, "The plan for this event was already sent; the next change is a new event or an opinion")
         if d.acao == "liberar_medicacao":
             if not any(x["acao"] == "confirmar" for x in minhas) and e["estado"] != "em_execucao":
-                raise HTTPException(409, "Confirme o protocolo antes: medicação é sempre um passo separado, depois da conduta")
+                raise HTTPException(409, "Confirm the protocol first: medication is always a separate step, after the plan")
             if not (d.dose or "").strip():
-                raise HTTPException(400, "A dose é definida pela médica")
+                raise HTTPException(400, "The dose is set by the physician")
             if d.pin != PIN_MEDICO:
-                raise HTTPException(403, "PIN da médica inválido")
+                raise HTTPException(403, "Physician PIN is invalid")
         agora = s.agora_iso()
-        pac = s.link.enviar("down", f"Decisão da {MEDICO_TERRA['nome']}: {ROTULO_TERRA[d.acao]} · {e['nome']}",
+        pac = s.link.enviar("down", f"Decision by {MEDICO_TERRA['nome']}: {ROTULO_TERRA[d.acao]} · {e['nome']}",
                             prioridade=1 if e["tipo"] == "arritmia" else 2, destinos=["tripulacao"], de="houston", tamanho_mb=0.05,
                             carga=dict(tipo="decisao", evento_id=d.evento_id, acao=d.acao, dose=d.dose, pin=d.pin,
                                        detalhe=d.detalhe, humano_id=MEDICO_TERRA["id"]), gerado_em=agora)
@@ -520,9 +520,9 @@ def parecer(p: Parecer):
     s = sim()
     with s.trava:
         if p.evento_id not in {e["id"] for e in _eventos_houston()}:
-            raise HTTPException(409, "Houston ainda não recebeu esse evento")
+            raise HTTPException(409, "Houston has not received this event yet")
         p.de = p.de or (f"{MEDICO_TERRA['nome']} · Houston" if s.medico_local == "terra" else "Flight surgeon · Houston")
-        pac = s.link.enviar("down", f"Parecer de Houston: {p.texto}", prioridade=1, destinos=["tripulacao"], de="houston",
+        pac = s.link.enviar("down", f"Houston opinion: {p.texto}", prioridade=1, destinos=["tripulacao"], de="houston",
                             carga=dict(tipo="parecer", evento_id=p.evento_id, texto=p.texto, de=p.de), gerado_em=s.agora_iso())
         return s.link.publico(pac)
 
@@ -536,7 +536,7 @@ def feed():
         j = s.jogo
         brinde, brinde_falta = _brinde_na_terra(s)
         f["elo"] = dict(estufa_nivel=j["nivel"], estufa_pct=j["pct"], brinde=brinde, brinde_falta_s=brinde_falta,
-                        corrida="A corrida Terra–órbita está quase completa." if j["corrida_km"] < j["corrida_meta"] else "Corrida Terra–órbita concluída!")
+                        corrida="The Earth–orbit run is almost complete." if j["corrida_km"] < j["corrida_meta"] else "Earth–orbit run complete!")
         f["enviadas"] = [s.link.publico(p) for p in s.link.pacotes if p["direcao"] == "down" and p["de"] == "familia"][-5:][::-1]
         return f
 
@@ -568,8 +568,8 @@ class AcaoFamilia(BaseModel):
 @app.post("/api/familia/acao")
 def acao_familia(a: AcaoFamilia):
     s = sim()
-    rotulos = dict(brinde="Convite da Ana: brinde hídrico", corrida="Lucas registrou uma corrida",
-                   mensagem=a.texto or "Áudio do Lucas: \"Boa noite, mãe! Corri hoje.\"")
+    rotulos = dict(brinde="Ana's invitation: hydration toast", corrida="Lucas logged a run",
+                   mensagem=a.texto or "Lucas's audio: \"Good night, Mom! I ran today.\"")
     if a.tipo not in rotulos:
         raise HTTPException(400, "tipo desconhecido")
     with s.trava:
@@ -632,10 +632,10 @@ def ia_modelo(peca: str, acao: str, t: Treino):
     # Sem médico a bordo, a decisão da médica de voo viaja pelo link (P4) e só vale quando chega (ADR-017).
     with s.trava:
         if any(d["peca"] == peca and d["estado"] == "a caminho" for d in s.decisoes_modelo):
-            raise HTTPException(409, "Já há uma decisão sua sobre esta peça a caminho da nave")
+            raise HTTPException(409, "One of your decisions about this model is already on the way to the ship")
         agora = s.agora_iso()
         rotulo = f"{'aprovar' if acao == 'aprovar' else 'rejeitar'} {versao}"
-        pac = s.link.enviar("down", f"Decisão da {MEDICO_TERRA['nome']}: {rotulo}", prioridade=4, destinos=["tripulacao"],
+        pac = s.link.enviar("down", f"Decision by {MEDICO_TERRA['nome']}: {rotulo}", prioridade=4, destinos=["tripulacao"],
                             de="houston", tamanho_mb=0.01, gerado_em=agora,
                             carga=dict(tipo="modelo", peca=peca, acao=acao, versao=versao, humano_id=m))
         s.decisoes_modelo.append(dict(pacote_id=pac["id"], peca=peca, versao=versao, acao=acao, rotulo=rotulo, enviada_em=agora,

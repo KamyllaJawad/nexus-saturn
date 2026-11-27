@@ -17,7 +17,7 @@ from . import ia
 from .config import BRONZE, MODELOS, OURO, PRATA, TRIPULACAO, nome_de
 from .nave import registro
 
-PECAS = {"m1": "M1 · fibrilação atrial", "m2": "M2 · qualidade de sinal", "m3-if": "M3 · Isolation Forest"}
+PECAS = {"m1": "M1 · atrial fibrillation", "m2": "M2 · signal quality", "m3-if": "M3 · Isolation Forest"}
 MEDICO = "marcus"
 
 
@@ -66,12 +66,12 @@ def _resumo(art) -> dict:
 def retreinar(peca: str, humano_id: str, medico: str = MEDICO) -> dict:
     """Treina um candidato com o ouro + rótulos humanos e o coloca em modo sombra."""
     if peca not in PECAS:
-        raise Negado("peça desconhecida")
+        raise Negado("unknown model")
     if humano_id not in TRIPULACAO and humano_id != medico:
-        raise Negado("o retreino é pedido por um humano")
+        raise Negado("retraining is requested by a human")
     humanos = _para_treino(peca)
     if not humanos:
-        raise Negado("ainda não há rótulo humano para esta peça: responda a um aviso ou decida um evento primeiro")
+        raise Negado("there is no human label for this model yet: answer a notice or decide an event first")
     reg = pipeline.ler_registro()
     ja = [h["versao"] for h in reg["historico"] if h["peca"] == peca]
     versao = pipeline.proxima_versao(sorted(ja, key=lambda v: int(v.rpartition(".")[2]))[-1])
@@ -90,16 +90,16 @@ def retreinar(peca: str, humano_id: str, medico: str = MEDICO) -> dict:
 def checar(peca, humano_id, medico: str = MEDICO) -> str:
     """Quem pode decidir e se há candidato. Devolve a versão em sombra."""
     if humano_id != medico:
-        raise Negado(f"modelo novo só entra em uso com aprovação do médico da missão, {nome_de(medico)} (ADR-010)")
+        raise Negado(f"a new model enters service only with approval from the mission physician, {nome_de(medico)} (ADR-010)")
     if peca not in pipeline.ler_registro()["sombra"] or peca not in ia._sombra:
-        raise Negado("não há candidato em modo sombra para esta peça")
+        raise Negado("there is no shadow-mode candidate for this model")
     return ia._sombra[peca]["versao"]
 
 
 def _decidir(peca, humano_id, aprovar: bool, medico: str = MEDICO, versao_vista: str | None = None) -> dict:
     atual = checar(peca, humano_id, medico)
     if versao_vista and atual != versao_vista:
-        raise Negado(f"o candidato em sombra mudou de {versao_vista} para {atual} enquanto a decisão viajava")
+        raise Negado(f"the shadow candidate changed from {versao_vista} to {atual} while the decision was in transit")
     reg = pipeline.ler_registro()
     placar = ia.placar_sombra().get(peca, {})
     versao, anterior = ia._sombra[peca]["versao"], ia._ativos[peca]["versao"]
@@ -144,7 +144,7 @@ def painel() -> dict:
     zonas = dict(
         bronze=[dict(nome="sintetico/vitais_minuto.csv", linhas=_linhas(BRONZE / "sintetico" / "vitais_minuto.csv"), origem="sintetico"),
                 dict(nome="cinc2017/training2017.zip", linhas=rel["lote"]["ecg"]["gravacoes"], origem=rel["lote"]["ecg"]["origem"]),
-                dict(nome="sintetico/ficha.csv", linhas=_linhas(BRONZE / "sintetico" / "ficha.csv"), origem="ficha de solo")],
+                dict(nome="sintetico/ficha.csv", linhas=_linhas(BRONZE / "sintetico" / "ficha.csv"), origem="ground medical record")],
         prata=[dict(nome="vitais.csv", linhas=_linhas(PRATA / "vitais.csv")), dict(nome="ecg_atributos.csv", linhas=_linhas(PRATA / "ecg_atributos.csv"))],
         ouro=[dict(nome="m1_rr.csv", linhas=_linhas(OURO / "m1_rr.csv"), peca="m1"),
               dict(nome="m2_qualidade.csv", linhas=_linhas(OURO / "m2_qualidade.csv"), peca="m2"),

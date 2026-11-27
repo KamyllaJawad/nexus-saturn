@@ -15,7 +15,7 @@ import { perguntarCosmo } from '../cosmo'
 const sarah: ApiTripulante = {
   tripulante_id: 'sarah',
   nome: 'Sarah',
-  papel: 'Comandante',
+  papel: 'Commander',
   gerada_em: '2026-11-14T12:40:40Z',
   estado: 'otimo',
   homeostase: 100,
@@ -44,16 +44,16 @@ const sarah: ApiTripulante = {
   m1: { classe: 'normal', confianca: 0.89, versao_modelo: 'arritmia-borda-0.3' },
 }
 
-const kenji: ApiTripulante = { ...sarah, tripulante_id: 'kenji', nome: 'Kenji', papel: 'Especialista de missão' }
+const kenji: ApiTripulante = { ...sarah, tripulante_id: 'kenji', nome: 'Kenji', papel: 'Mission specialist' }
 
 const missao: ApiBordo['missao'] = {
   hora_nave: '2026-11-14T12:40:40Z',
   missao: 'mars',
-  rotulo: 'Trânsito para Marte',
+  rotulo: 'Transit to Mars',
   atraso_txt: '8 min 20 s',
   blackout: false,
   cabine: { co2: 2.4, fluxo: 'normal', luz: 'dia' },
-  equipe: { local: 'bordo', medico_nome: 'Dr. Marcus', marcus: { nome: 'Dr. Marcus', papel: 'Oficial médico' } },
+  equipe: { local: 'bordo', medico_nome: 'Dr. Marcus', marcus: { nome: 'Dr. Marcus', papel: 'Medical officer' } },
 }
 
 function evento(parcial: Partial<ApiEvento>): ApiEvento {
@@ -91,7 +91,7 @@ describe('paraTripulante', () => {
     const t = paraTripulante(sarah, bordo())
     expect(t).toMatchObject({
       id: 'sarah',
-      cargo: 'Comandante',
+      cargo: 'Commander',
       nivel: 0,
       ritmo: 'normal',
       vitais: { fc: 72, paSis: 118, paDia: 76, resp: 14, agua: 1700, aguaMeta: 2400 },
@@ -112,7 +112,7 @@ describe('paraTripulante', () => {
       { ...sarah, agua_ml_dia: 1510, metricas: { ...sarah.metricas, hidratacao: { z: -2, faixa: 'atencao' } } },
       bordo(),
     )
-    expect(t.destaque).toBe('Água 63%')
+    expect(t.destaque).toBe('Water 63%')
     expect(t.faixas.agua).toBe(1)
   })
 
@@ -180,18 +180,18 @@ describe('paraDecisao e paraCard', () => {
   it('não oferece botão quando o responsável é outra pessoa', () => {
     const d = paraDecisao(evento({ responsavel_id: 'sarah', responsavel_nome: 'Sarah' }))
     expect(d.acao).toBeUndefined()
-    expect(d.texto).toContain('Quem decide agora: Sarah')
+    expect(d.texto).toContain('Deciding now: Sarah')
   })
 
   it('sem eventos, o card diz que não há decisão pendente', () => {
     const c = paraCard('kenji', bordo({ eventos: [evento({})] }))
     expect(c.decisao).toBeUndefined()
-    expect(c.acompanhamento.titulo).toBe('Nenhuma decisão pendente')
+    expect(c.acompanhamento.titulo).toBe('No decision pending')
   })
 
   it('o evento aberto da pessoa vira a decisão do card', () => {
     const c = paraCard('sarah', bordo({ eventos: [evento({})] }))
-    expect(c.decisao?.titulo).toBe('Arritmia · Sarah')
+    expect(c.decisao?.titulo).toBe('Arrhythmia · Sarah')
   })
 })
 
@@ -203,19 +203,19 @@ describe('Cosmo pela API', () => {
 
   it('usa o contrato de POST /api/cosmo/chat e traduz a fonte', async () => {
     const fetch = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ resposta: 'Sarah estável.', fonte: { titulo: 'Protocolo FA', referencia: 'NASA' } }), {
+      new Response(JSON.stringify({ resposta: 'Sarah is stable.', fonte: { titulo: 'AF protocol', referencia: 'NASA' } }), {
         status: 200,
       }),
     )
     vi.stubGlobal('fetch', fetch)
     conexao.value = 'api'
 
-    const r = await perguntarCosmo({ origem: 'painel', tripulante_id: 'sarah', mensagem: 'Como está a Sarah?' })
+    const r = await perguntarCosmo({ origem: 'painel', tripulante_id: 'sarah', mensagem: 'How is Sarah?' })
 
     const [url, init] = fetch.mock.calls[0]!
     expect(url).toBe('/api/cosmo/chat')
-    expect(JSON.parse(init.body)).toEqual({ pergunta: 'Como está a Sarah?', superficie: 'bordo', tripulante_id: 'sarah' })
-    expect(r.resposta).toBe('Sarah estável.')
-    expect(r.fontes).toEqual([{ titulo: 'Protocolo FA', trecho: 'NASA' }])
+    expect(JSON.parse(init.body)).toEqual({ pergunta: 'How is Sarah?', superficie: 'bordo', tripulante_id: 'sarah' })
+    expect(r.resposta).toBe('Sarah is stable.')
+    expect(r.fontes).toEqual([{ titulo: 'AF protocol', trecho: 'NASA' }])
   })
 })

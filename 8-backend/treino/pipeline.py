@@ -421,7 +421,7 @@ def principal(usar_cinc=True):
         art = fn(lote=lote["id"])
         reg["ativos"][peca] = salvar(art)
         reg["historico"].append(dict(versao=art["versao"], peca=peca, estado="ativo", lote=lote["id"],
-                                     treinado_em=art["treinado_em"], aprovado_por="lote inicial (pré-voo)"))
+                                     treinado_em=art["treinado_em"], aprovado_por="initial batch (pre-flight)"))
         relatorio["modelos"][peca] = dict(versao=art["versao"], algoritmo=art["algoritmo"], metricas=art["metricas"])
     gravar_registro(reg)
     (MODELOS / "relatorio.json").write_text(json.dumps(relatorio, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -21,7 +21,7 @@ const emit = defineEmits<{ acao: [acao: Acao] }>()
         href="/bordo/"
         target="_top"
       >
-        Decidir no painel completo
+        Decide on the full panel
       </a>
       <button
         v-else-if="card.decisao.acao"
@@ -32,7 +32,7 @@ const emit = defineEmits<{ acao: [acao: Acao] }>()
       >
         <template v-if="feitas[card.decisao.acao.chave]">
           <CircleCheck :size="15" aria-hidden="true" />
-          {{ card.decisao.acao.feito }} às {{ feitas[card.decisao.acao.chave] }}
+          {{ card.decisao.acao.feito }} at {{ feitas[card.decisao.acao.chave] }}
         </template>
         <template v-else>{{ card.decisao.acao.rotulo }}</template>
       </button>
@@ -52,7 +52,7 @@ const emit = defineEmits<{ acao: [acao: Acao] }>()
       >
         <template v-if="feitas[card.acompanhamento.acao.chave]">
           <CircleCheck :size="15" aria-hidden="true" />
-          {{ card.acompanhamento.acao.feito }} às {{ feitas[card.acompanhamento.acao.chave] }}
+          {{ card.acompanhamento.acao.feito }} at {{ feitas[card.acompanhamento.acao.chave] }}
         </template>
         <template v-else>{{ card.acompanhamento.acao.rotulo }}</template>
       </button>

@@ -6,8 +6,8 @@ import type { NivelSaude, Tripulante } from '@/mocks/tripulacao'
 
 const props = defineProps<{ tripulante: Tripulante }>()
 
-const NIVEL = ['ótimo', 'atenção', 'crítico']
-const INTENSIDADE = ['baixo', 'moderado', 'alto']
+const NIVEL = ['optimal', 'caution', 'critical']
+const INTENSIDADE = ['low', 'moderate', 'high']
 const LIMITE_RADIACAO_MSV = 600 // limite de carreira da NASA, igual para todos desde 2022
 
 const linhas = computed(() => {
@@ -15,14 +15,14 @@ const linhas = computed(() => {
   const c = t.corpo
   const agua = Math.round((t.vitais.agua / t.vitais.aguaMeta) * 100)
   return [
-    { nivel: c.cerebro, nome: 'Cérebro', texto: `estresse ${INTENSIDADE[c.cerebro]}` },
+    { nivel: c.cerebro, nome: 'Brain', texto: `stress ${INTENSIDADE[c.cerebro]}` },
     {
       nivel: c.coracao,
-      nome: 'Coração',
-      texto: t.ritmo === 'fa' ? 'ritmo irregular' : `ritmo regular · ${NIVEL[c.coracao]}`,
+      nome: 'Heart',
+      texto: t.ritmo === 'fa' ? 'irregular rhythm' : `regular rhythm · ${NIVEL[c.coracao]}`,
     },
-    { nivel: c.pulmoes, nome: 'Pulmões', texto: NIVEL[c.pulmoes]! },
-    { nivel: c.rins, nome: 'Rins', texto: `risco ${INTENSIDADE[c.rins]} · água ${agua}%` },
+    { nivel: c.pulmoes, nome: 'Lungs', texto: NIVEL[c.pulmoes]! },
+    { nivel: c.rins, nome: 'Kidneys', texto: `risk ${INTENSIDADE[c.rins]} · water ${agua}%` },
   ] satisfies { nivel: NivelSaude; nome: string; texto: string }[]
 })
 
@@ -33,22 +33,22 @@ const estadoHormonal = computed(() =>
 const textoHormonal = computed(() => {
   const h = hormonal.value
   if (!h) return ''
-  if (!h.compartilhado) return `Privado · ${props.tripulante.nome} decide no relógio`
-  return 'Compartilhado: cuidado leve, sem alerta'
+  if (!h.compartilhado) return `Private · ${props.tripulante.nome} decides on the watch`
+  return 'Shared: light care, no alert'
 })
 
 const rotulo = computed(
   () =>
-    `Silhueta de ${props.tripulante.nome}: ` +
+    `Silhouette of ${props.tripulante.nome}: ` +
     linhas.value.map((l) => `${l.nome} ${l.texto}`).join(', ') +
-    (hormonal.value ? `, Saúde hormonal ${textoHormonal.value}` : ''),
+    (hormonal.value ? `, Hormonal health ${textoHormonal.value}` : ''),
 )
 
-const doseHoje = computed(() => props.tripulante.radiacao.hojeMsv.toFixed(2).replace('.', ','))
+const doseHoje = computed(() => props.tripulante.radiacao.hojeMsv.toFixed(2))
 </script>
 
 <template>
-  <section class="card" aria-label="Silhueta e órgãos">
+  <section class="card" aria-label="Silhouette and organs">
     <SilhuetaCorpo
       :sexo="tripulante.sexo"
       :orgaos="tripulante.corpo"
@@ -65,19 +65,19 @@ const doseHoje = computed(() => props.tripulante.radiacao.hojeMsv.toFixed(2).rep
       <li v-if="hormonal">
         <i v-if="hormonal.compartilhado" class="ciclo"></i>
         <Lock v-else :size="11" class="icone-ciclo" aria-hidden="true" />
-        <b>Saúde hormonal</b>
+        <b>Hormonal health</b>
         <small>{{ textoHormonal }}</small>
       </li>
       <li>
         <Radiation :size="11" class="icone-radiacao" aria-hidden="true" />
-        <b>Radiação</b>
+        <b>Radiation</b>
         <small>
-          {{ doseHoje }} mSv hoje · missão {{ tripulante.radiacao.missaoMsv }}/{{ LIMITE_RADIACAO_MSV }}
+          {{ doseHoje }} mSv today · mission {{ tripulante.radiacao.missaoMsv }}/{{ LIMITE_RADIACAO_MSV }}
         </small>
       </li>
       <li class="sensores">
         <i></i>
-        <small>Sensores<template v-if="hormonal"> (rosa tracejado: conceito)</template></small>
+        <small>Sensors<template v-if="hormonal"> (dashed pink: a concept)</template></small>
       </li>
     </ul>
 

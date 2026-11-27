@@ -258,14 +258,14 @@ class Simulador:
                 self.cabine.update(co2=2.4, fluxo="normal", abrigo=False, luz="dia")
             elif cenario == "humor":
                 self.motor.abrir_manual("bem_estar", tid or "sarah", dict(
-                    padrao="sono mais curto, voz mais baixa nas conversas e HRV abaixo do padrão dela nesta semana"))
+                    padrao="shorter sleep, a quieter voice in conversations, and HRV below her pattern this week"))
             elif cenario == "tempestade_solar":
                 self.cabine["fluxo"] = "subindo"
                 self.motor.abrir_manual("tempestade_solar", "sarah")
             elif cenario == "eva":
                 self.motor.abrir_manual("prontidao_eva", "sarah", dict(
-                    tarefa="EVA das 15:00", prontidao={t_: TRIPULACAO[t_]["prontidao"] for t_ in ORDEM},
-                    motivo="Elena: sono curto e reação mais lenta"))
+                    tarefa="EVA at 15:00", prontidao={t_: TRIPULACAO[t_]["prontidao"] for t_ in ORDEM},
+                    motivo="Elena: short sleep and a slower reaction"))
             elif cenario == "dor_de_cabeca":
                 self.cabine["co2"] = 4.1
                 self.motor.abrir_manual("dor_de_cabeca", tid or "sarah", dict(co2=4.1, outros_com_sintoma=["elena", "kenji"]))
@@ -299,23 +299,23 @@ class Simulador:
         if nome == "fa_tratada":
             self._fase(tid, "fa_tratada")
             conduta = ev["dados"].get("conduta", "")
-            self.avisar(tid, f"{TRIPULACAO['marcus']['nome']} (CMO) aplicou a {conduta} · O₂ 2 L/min" if conduta.startswith("ordem permanente")
-                        else f"{MEDICO_TERRA['nome']} confirmou o protocolo · O₂ 2 L/min" if ev["medico_local"] == "terra"
-                        else f"{nome_de(ev['decisoes'][-1]['humano_id'])} a caminho")
+            self.avisar(tid, f"{TRIPULACAO['marcus']['nome']} (CMO) applied the {conduta} · O₂ 2 L/min" if conduta.startswith("standing order")
+                        else f"{MEDICO_TERRA['nome']} confirmed the protocol · O₂ 2 L/min" if ev["medico_local"] == "terra"
+                        else f"{nome_de(ev['decisoes'][-1]['humano_id'])} is on the way")
         elif nome == "o2":
-            self._fase(tid, "fa_o2"); self.avisar(tid, f"{TRIPULACAO['marcus']['nome']} (CMO) com você · O₂ 2 L/min")
+            self._fase(tid, "fa_o2"); self.avisar(tid, f"{TRIPULACAO['marcus']['nome']} (CMO) is with you · O₂ 2 L/min")
         elif nome == "rotina":
             self._fase(tid, "rotina")
         elif nome == "abrigo":
             self.cabine.update(abrigo=True, fluxo="alto")
         elif nome == "fluxo_caindo":
-            self.cabine["fluxo"] = "caindo"; self.avisar("sarah", "Fluxo caindo · liberar a tripulação?")
+            self.cabine["fluxo"] = "caindo"; self.avisar("sarah", "Flux falling · release the crew?")
         elif nome == "fim_tempestade":
             self.cabine.update(abrigo=False, fluxo="normal")
         elif nome == "ar_ajustado":
             self.cabine["co2"] = 2.6
         elif nome == "luz_noite":
-            self.cabine["luz"] = "noite"; self.avisar(tid, "Modo noite ativado")
+            self.cabine["luz"] = "noite"; self.avisar(tid, "Night mode on")
         elif nome == "luz_normal":
             self.cabine["luz"] = "dia"
         elif nome == "beber":
@@ -329,12 +329,12 @@ class Simulador:
             j = self.jogo
             if tid == "sarah" and j["brinde"] == "chegou":
                 j["brinde"] = "feito"; self._estufa(3)
-                self.link.enviar("up", "Brinde hídrico: a Sarah respondeu a Ana", prioridade=4, destinos=["familia"],
-                                 frase_familia="A Sarah brindou de volta com um copo de água.", gerado_em=self.agora_iso(),
+                self.link.enviar("up", "Hydration toast: Sarah answered Ana", prioridade=4, destinos=["familia"],
+                                 frase_familia="Sarah toasted back with a glass of water.", gerado_em=self.agora_iso(),
                                  carga=dict(tipo="brinde_feito"))
-                self.avisar("sarah", "Você brindou com a Ana · a resposta vai para a Terra")
+                self.avisar("sarah", "You toasted with Ana · the reply is going to Earth")
             if tid == "sarah" and not j["missoes"]["agua"] and p["agua"] >= TRIPULACAO[tid]["agua_meta"]:
-                self.missao_feita("agua", "Hidratação do dia")
+                self.missao_feita("agua", "Today's hydration")
             return p["agua"]
 
     def _estufa(self, pct):
@@ -349,8 +349,8 @@ class Simulador:
             return
         j["missoes"][chave] = True; j["xp"] += 150; self._estufa(2)
         if not self.motor.abertos(tipo="arritmia"):  # o jogo some na emergência
-            self.link.enviar("up", f"Missão concluída: {nome}", prioridade=4, destinos=["familia"],
-                             frase_familia=f"A Sarah completou a missão \"{nome}\".", gerado_em=self.agora_iso())
+            self.link.enviar("up", f"Mission complete: {nome}", prioridade=4, destinos=["familia"],
+                             frase_familia=f"Sarah completed the mission \"{nome}\".", gerado_em=self.agora_iso())
 
     # ------------------------------------------------------------ chegada de pacotes
     def _entregue(self, p: dict):
@@ -365,13 +365,13 @@ class Simulador:
             ev = self.motor.eventos.get(c["evento_id"])
             if ev:
                 ev["dados"]["parecer"] = dict(texto=c["texto"], de=c["de"], enviado_em=p["gerado_em"], recebido_em=p["entregue_em"])
-                registro.auditar("parecer", ev["id"], None, None, c["de"], dict(texto=c["texto"], revisao="não é comando"), p["entregue_em"])
-                self.avisar(ev["tripulante_id"], "Houston revisou seu atendimento")
+                registro.auditar("parecer", ev["id"], None, None, c["de"], dict(texto=c["texto"], revisao="not a command"), p["entregue_em"])
+                self.avisar(ev["tripulante_id"], "Houston reviewed your care")
         elif c.get("tipo") == "brinde":
-            self.jogo["brinde"] = "chegou"; self.avisar("sarah", "Ana propôs um brinde hídrico")
+            self.jogo["brinde"] = "chegou"; self.avisar("sarah", "Ana proposed a hydration toast")
         elif c.get("tipo") == "corrida":
             self.jogo["corrida_km"] = round(self.jogo["corrida_km"] + c.get("km", 5), 1); self._estufa(1)
-            self.avisar("sarah", "Lucas correu na Terra · a corrida Terra–órbita andou")
+            self.avisar("sarah", "Lucas ran on Earth · the Earth–orbit run moved forward")
         if c.get("tipo") in ("mensagem", "brinde", "corrida"):
             self.mensagens.append(dict(de=c.get("de", "família"), texto=p["rotulo"], enviado_em=p["gerado_em"], recebido_em=p["entregue_em"]))
 

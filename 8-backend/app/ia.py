@@ -111,11 +111,11 @@ def _m2(modelo, ecg) -> dict:
     motivo = None
     if suspeito:
         if atr["fracao_achatada"] > 0.2:
-            motivo = "sinal achatado: o sensor perdeu contato"
+            motivo = "flat signal: the sensor lost contact"
         elif atr["potencia_baixa_freq"] > 0.5:
-            motivo = "deriva de linha de base"
+            motivo = "baseline drift"
         else:
-            motivo = "artefato de movimento"
+            motivo = "motion artifact"
     return dict(qualidade="suspeito" if suspeito else "bom",
                 confianca=round(p if suspeito else 1 - p, 2), motivo=motivo,
                 versao_modelo=modelo["versao"], _atributos=atr)
@@ -265,7 +265,7 @@ def analisar(leitura: dict) -> dict:
             m1 = _m1(_ativos["m1"], ecg)
         else:
             m1 = dict(classe=None, confianca=0.0, prob_fa=None, atributos=[],
-                      versao_modelo=_ativos["m1"]["versao"], motivo="sinal suspeito: o M1 não dispara")
+                      versao_modelo=_ativos["m1"]["versao"], motivo="suspect signal: M1 does not fire")
     metricas = _m3_z(_ativos["m3-z"], leitura)
     estado, homeostase = _estado(metricas)
     _janelas[tid].append({k: metricas[k]["z"] for k in ("fc", "temperatura", "hrv") if k in metricas})

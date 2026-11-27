@@ -30,6 +30,30 @@ a { color: var(--accent); }
 .onde.terra { color: #c4b5fd; }
 .palco { max-width: 1280px; margin: 0 auto; padding: 20px 18px 40px; }
 .rodape { text-align: center; color: var(--ink3); font-size: 11.5px; padding: 0 16px 22px; }
+.creditos {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 28px;
+  margin-top: 8px; padding: 22px 20px 32px; border-top: 1px solid var(--line); text-align: left;
+}
+.creditos .logo-nexus { display: block; height: 56px; width: auto; }
+.creditos .creditos-texto { display: flex; flex-direction: column; gap: 3px; max-width: 640px; }
+.creditos .evento { display: flex; align-items: center; gap: 10px; margin: 0 0 2px; color: var(--ink2); font: 600 13px var(--fd); letter-spacing: 0.06em; }
+.creditos .logo-spaceapps { display: block; height: 36px; width: auto; }
+.creditos .equipe, .creditos .aviso { color: var(--ink3); font-size: 12px; line-height: 1.6; }
+.creditos .aviso { font-size: 11.5px; }
+.creditos .pessoas::before, .creditos .pessoas > * + *::before { content: " · "; }
+.creditos .pessoas > * { white-space: nowrap; }
+.creditos a { color: var(--ink); text-decoration: none; }
+.creditos a:hover { color: var(--accent); text-decoration: underline; }
+@media (max-width: 720px) {
+  .creditos { flex-direction: column; text-align: center; padding-inline: 16px; }
+  .creditos .logo-nexus { height: 48px; }
+  .creditos .creditos-texto { align-self: stretch; width: 100%; max-width: 100%; min-width: 0; }
+  .creditos .evento { justify-content: center; }
+  .creditos .logo-spaceapps { height: 32px; }
+  .creditos .equipe { display: flex; flex-direction: column; align-items: center; }
+  .creditos .pessoas { display: flex; flex-wrap: wrap; justify-content: center; max-width: 100%; }
+  .creditos .pessoas::before { content: none; }
+}
 .erro { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 9; color: #fecaca; background: #2a0f12; border: 1px solid rgba(239, 68, 68, 0.5); padding: 10px 14px; border-radius: 10px; max-width: 90vw; }
 .eyebrow { font: 500 10.5px var(--fm); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); }
 .nota { color: var(--ink2); font-size: 12.5px; }

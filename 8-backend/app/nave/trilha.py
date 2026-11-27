@@ -64,9 +64,9 @@ def registrar(origem: str, superficie: str, quando: str, passos: Passos, decisao
     ms = passos.total_ms()
     usou_llm = bool(llm and llm.get("texto"))
     if usou_llm and llm.get("tokens_entrada") is not None:
-        t_ent, t_sai, fonte = llm["tokens_entrada"], llm["tokens_saida"], f"contados pelo Ollama ({llm['modelo']})"
+        t_ent, t_sai, fonte = llm["tokens_entrada"], llm["tokens_saida"], f"counted by Ollama ({llm['modelo']})"
     else:
-        t_ent, t_sai, fonte = tokens(entrada), tokens(saida), "estimados (4 caracteres por token)"
+        t_ent, t_sai, fonte = tokens(entrada), tokens(saida), "estimated (4 characters per token)"
     usd = round(t_ent * USD_1M_ENTRADA / 1e6 + t_sai * USD_1M_SAIDA / 1e6, 6)
     with _trava:
         _seq += 1
@@ -76,9 +76,9 @@ def registrar(origem: str, superficie: str, quando: str, passos: Passos, decisao
                  tokens=dict(entrada=t_ent, saida=t_sai, total=t_ent + t_sai, fonte=fonte),
                  latencia_ms=ms,
                  custo=dict(usd=usd, energia_mwh=round(ms / 1000 * WATTS / 3.6, 4),
-                            base=(f"US$ {USD_1M_ENTRADA:g}/{USD_1M_SAIDA:g} por milhão de tokens (entrada/saída); "
-                                  f"energia = latência x {WATTS:g} W")),
-                 modo=f"LLM local ({llm['modelo']})" if usou_llm else "regras locais (plano B)",
+                            base=(f"US$ {USD_1M_ENTRADA:g}/{USD_1M_SAIDA:g} per million tokens (input/output); "
+                                  f"energy = latency x {WATTS:g} W")),
+                 modo=f"local LLM ({llm['modelo']})" if usou_llm else "local rules (plan B)",
                  passos=passos.lista)
         _memoria.append(r)
     registro.incluir("cosmo_trilha", trilha_id=r["id"], superficie=superficie, origem=origem, evento_id=evento_id,

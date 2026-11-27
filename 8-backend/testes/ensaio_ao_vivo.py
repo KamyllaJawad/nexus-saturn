@@ -80,7 +80,7 @@ def principal():
     chamar("/houston/parecer", dict(evento_id=ev["id"], texto="De acordo com a conduta."))
     f = chamar("/familia/feed")
     textos = " ".join([f["frase"]] + [i["frase"] for i in f["ultimas"]])
-    conferir("família: frase, sem número", "oficial médico" in textos and not any(c.isdigit() for c in textos), textos)
+    conferir("família: frase, sem número", "medical team" in textos and not any(c.isdigit() for c in textos), textos)
     time.sleep(14)
     ev = evento("arritmia")
     conferir("parecer chega a bordo como revisão", ev["dados"].get("parecer", {}).get("texto") == "De acordo com a conduta.")

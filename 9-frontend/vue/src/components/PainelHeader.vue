@@ -8,15 +8,15 @@ const props = defineProps<{ status: StatusNave }>()
 
 const LIMITE_CO2 = 3
 
-const co2Texto = computed(() => props.status.co2.toFixed(1).replace('.', ','))
+const co2Texto = computed(() => props.status.co2.toFixed(1))
 const co2Alto = computed(() => props.status.co2 > LIMITE_CO2)
 </script>
 
 <template>
     <header class="painel-header">
         <div  class="painel-header-content">
-            <h1 class="titulo">{{ status.titulo ?? 'Enfermaria · Dr. Marcus' }}</h1>
-            <p class="subtitulo">{{ status.subtitulo ?? 'Oficial médico da tripulação' }}</p>
+            <h1 class="titulo">{{ status.titulo ?? 'Sickbay · Dr. Marcus' }}</h1>
+            <p class="subtitulo">{{ status.subtitulo ?? 'Crew medical officer' }}</p>
         </div>
         <div class="chips">
             <StatusChip v-for="x in status.extras ?? []" :key="x.texto" :variante="x.variante">{{ x.texto }}</StatusChip>
@@ -24,11 +24,11 @@ const co2Alto = computed(() => props.status.co2 > LIMITE_CO2)
                 Houston · {{ status.atrasoHouston }}
             </StatusChip>
             <StatusChip v-else variante="warn" :icone="WifiOff">
-                Houston fora de alcance
+                Houston out of range
             </StatusChip>
 
             <StatusChip variante="ok" :icone="Network">
-                Rede local · {{ status.tripulantes }} tripulantes
+                Local network · {{ status.tripulantes }} crew
             </StatusChip>
 
             <StatusChip :variante="co2Alto ? 'warn' : 'normal'" :icone="Wind">
@@ -68,5 +68,24 @@ header {
     flex-wrap: wrap;
     gap: 6px;
     margin:0px 60px;
+    min-width: 0;
+}
+@media (max-width: 820px) {
+    header {
+        padding: 4px 0 8px;
+    }
+    .painel-header-content {
+        padding: 8px 0 0;
+    }
+    .titulo {
+        margin: 4px 16px 0;
+        font-size: 18px;
+    }
+    .subtitulo {
+        margin: 2px 16px 0;
+    }
+    .chips {
+        margin: 10px 16px 0;
+    }
 }
 </style>

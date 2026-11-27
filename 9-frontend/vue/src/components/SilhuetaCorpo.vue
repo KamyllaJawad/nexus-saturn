@@ -74,19 +74,19 @@ const url = (nome: string) => `url(#${id(nome)})`
         <circle cx="114" cy="209" r="3.2" />
       </g>
       <circle class="sensor conceito" :cx="s.suor[0]" :cy="s.suor[1]" r="6">
-        <title>Adesivo de suor · estradiol em tempo real (conceito, ainda não testado no espaço)</title>
+        <title>Sweat patch · real-time estradiol (a concept, not yet tested in space)</title>
       </circle>
     </template>
 
     <!-- Sensores -->
     <circle class="sensor" :cx="s.relogio[0]" :cy="s.relogio[1]" r="6">
-      <title>Relógio · FC, SpO₂, HRV, ECG de 1 derivação, temperatura da pele</title>
+      <title>Watch · HR, SpO₂, HRV, 1-lead ECG, skin temperature</title>
     </circle>
     <circle class="sensor" :cx="s.patch[0]" :cy="s.patch[1]" r="6">
-      <title>Patch torácico · respiração</title>
+      <title>Chest patch · respiration</title>
     </circle>
     <circle class="sensor" :cx="s.manguito[0]" :cy="s.manguito[1]" r="6">
-      <title>Manguito do kit · pressão arterial</title>
+      <title>Kit cuff · blood pressure</title>
     </circle>
   </svg>
 </template>

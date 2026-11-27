@@ -19,10 +19,10 @@ const props = withDefaults(
   }>(),
   {
     superficie: 'bordo',
-    titulo: 'Cosmo · copiloto médico',
+    titulo: 'Cosmo · medical copilot',
     saudacao:
-      'Bom dia, Dr. Marcus. Estou rodando no computador da nave, sem depender da Terra. ' +
-      'Pergunte sobre qualquer tripulante, um evento, o link ou os modelos.',
+      'Good morning, Dr. Marcus. I am running on the ship’s computer, without depending on Earth. ' +
+      'Ask about any crew member, an event, the link, or the models.',
   },
 )
 
@@ -55,7 +55,7 @@ async function carregarSugestoes() {
   try {
     grupos.value = await buscarPerguntas(props.superficie, props.tripulante.id)
     const nomes = grupos.value.map((g) => g.grupo)
-    if (nomes.includes('Agora') && !escolhido) grupoAtivo.value = 'Agora'
+    if (nomes.includes('Now') && !escolhido) grupoAtivo.value = 'Now'
     if (!grupoAtivo.value || !nomes.includes(grupoAtivo.value)) grupoAtivo.value = nomes[0] ?? null
   } catch {
     grupos.value = []
@@ -63,7 +63,7 @@ async function carregarSugestoes() {
 }
 function escolherGrupo(g: string) {
   grupoAtivo.value = g
-  escolhido = g !== 'Agora'
+  escolhido = g !== 'Now'
 }
 watch(() => [props.tripulante.id, conexao.value], carregarSugestoes, { immediate: true })
 const idSugestoes = setInterval(carregarSugestoes, 3000)
@@ -71,8 +71,8 @@ const idSugestoes = setInterval(carregarSugestoes, 3000)
 const atalhos = computed(() => {
   if (grupos.value.length) return grupos.value.find((g) => g.grupo === grupoAtivo.value)?.perguntas ?? []
   const t = props.tripulante
-  const a = ['Quem precisa de atenção hoje?', `Resumo: ${t.nome}`, 'Situação do kit médico']
-  if (t.hormonal) a.push(`Saúde hormonal: ${t.nome}`)
+  const a = ['Who needs attention today?', `Summary: ${t.nome}`, 'Medical kit status']
+  if (t.hormonal) a.push(`Hormonal health: ${t.nome}`)
   return a
 })
 
@@ -105,7 +105,7 @@ async function enviar(pergunta: string) {
     if ((e as Error).name === 'AbortError') return
     mensagens.value.push({
       autor: 'cosmo',
-      texto: 'Não consegui responder agora. Tente de novo em instantes.',
+      texto: 'I could not answer just now. Try again in a moment.',
       erro: true,
     })
   } finally {
@@ -127,11 +127,11 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <aside class="chat" aria-label="Chat com a Cosmo">
+  <aside class="chat" aria-label="Chat with Cosmo">
     <div class="interno">
       <header class="topo">
         <h2 class="titulo"><Orbit :size="15" aria-hidden="true" /> {{ titulo }}</h2>
-        <StatusChip variante="ok">IA local</StatusChip>
+        <StatusChip variante="ok">Local AI</StatusChip>
       </header>
 
       <div ref="lista" class="mensagens" role="log" aria-live="polite">
@@ -139,26 +139,26 @@ onUnmounted(() => {
           {{ m.texto }}
           <ul v-if="m.fontes?.length || m.modo || m.trilha" class="fontes">
             <li v-for="f in m.fontes ?? []" :key="f.titulo">
-              Fonte: {{ f.titulo }}<template v-if="f.trecho"> · {{ f.trecho }}</template>
+              Source: {{ f.titulo }}<template v-if="f.trecho"> · {{ f.trecho }}</template>
             </li>
-            <li v-if="m.modo">{{ m.modo }}<template v-if="m.visao"> · vê {{ m.visao }}</template></li>
-            <li v-if="m.trilha" title="Trilha da Cosmo">{{ rodapeTrilha(m.trilha) }}</li>
+            <li v-if="m.modo">{{ m.modo }}<template v-if="m.visao"> · sees {{ m.visao }}</template></li>
+            <li v-if="m.trilha" title="Cosmo trail">{{ rodapeTrilha(m.trilha) }}</li>
           </ul>
         </div>
-        <div v-if="digitando" class="digitando">Cosmo está digitando…</div>
+        <div v-if="digitando" class="digitando">Cosmo is typing…</div>
       </div>
 
       <footer class="rodape">
-        <div v-if="grupos.length > 1" class="grupos" role="group" aria-label="Grupos de perguntas">
+        <div v-if="grupos.length > 1" class="grupos" role="group" aria-label="Question groups">
           <button
             v-for="g in grupos"
             :key="g.grupo"
             type="button"
-            :class="{ agora: g.grupo === 'Agora' }"
+            :class="{ agora: g.grupo === 'Now' }"
             :aria-pressed="g.grupo === grupoAtivo"
             @click="escolherGrupo(g.grupo)"
           >
-            {{ g.grupo }}<template v-if="g.grupo === 'Agora'"> · cenário em curso</template>
+            {{ g.grupo }}<template v-if="g.grupo === 'Now'"> · scenario in progress</template>
           </button>
         </div>
         <div class="atalhos">
@@ -172,13 +172,13 @@ onUnmounted(() => {
             type="text"
             maxlength="300"
             autocomplete="off"
-            placeholder="Pergunte sobre a tripulação…"
-            aria-label="Mensagem para a Cosmo"
+            placeholder="Ask about the crew…"
+            aria-label="Message for Cosmo"
           />
-          <button type="submit" class="enviar" :disabled="digitando || !texto.trim()" aria-label="Enviar">
+          <button type="submit" class="enviar" :disabled="digitando || !texto.trim()" aria-label="Send">
             <SendHorizontal :size="16" aria-hidden="true" />
           </button>
-          <button type="button" class="limpar" title="Limpar a conversa" aria-label="Limpar a conversa" @click="limpar">
+          <button type="button" class="limpar" title="Clear the conversation" aria-label="Clear the conversation" @click="limpar">
             <Eraser :size="15" aria-hidden="true" />
           </button>
         </form>
@@ -186,8 +186,8 @@ onUnmounted(() => {
           <ShieldCheck :size="12" aria-hidden="true" />
           {{
             superficie === 'houston'
-              ? 'A Cosmo Terra só sabe o que já chegou pelo link. Ela explica; quem decide é você.'
-              : 'A Cosmo sugere e cita o protocolo; quem decide é você.'
+              ? 'Cosmo Earth only knows what has already arrived over the link. She explains; you decide.'
+              : 'Cosmo suggests and cites the protocol; you decide.'
           }}
         </p>
       </footer>
@@ -220,10 +220,10 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
   margin: 0;
   font-size: 14px;
   font-weight: 600;
-  white-space: nowrap;
 }
 .titulo svg {
   color: var(--acento);

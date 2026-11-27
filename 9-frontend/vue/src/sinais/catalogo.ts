@@ -14,59 +14,59 @@ export interface InfoSinal {
   formatar: (v: Vitais) => string
 }
 
-const milhar = (n: number) => Math.round(n).toLocaleString('pt-BR')
+const milhar = (n: number) => Math.round(n).toLocaleString('en-US')
 
 export const SINAIS: InfoSinal[] = [
   {
     chave: 'fc',
-    nome: 'Frequência cardíaca',
+    nome: 'Heart rate',
     unidade: 'bpm',
-    fonte: 'Relógio · PPG + ECG',
+    fonte: 'Watch · PPG + ECG',
     icone: Heart,
     corIcone: 'var(--crit)',
     formatar: (v) => String(Math.round(v.fc)),
   },
   {
     chave: 'spo2',
-    nome: 'Saturação de O₂',
+    nome: 'O₂ saturation',
     unidade: '%',
-    fonte: 'Relógio · oxímetro',
+    fonte: 'Watch · pulse oximeter',
     icone: Waves,
     corIcone: 'var(--acento)',
     formatar: (v) => String(Math.round(v.spo2)),
   },
   {
     chave: 'pa',
-    nome: 'Pressão arterial',
+    nome: 'Blood pressure',
     unidade: 'mmHg',
-    fonte: 'Manguito do kit médico',
+    fonte: 'Medical kit cuff',
     icone: Gauge,
     corIcone: 'var(--acento)',
     formatar: (v) => `${Math.round(v.paSis)}/${Math.round(v.paDia)}`,
   },
   {
     chave: 'resp',
-    nome: 'Respiração',
-    unidade: 'irpm',
-    fonte: 'Patch torácico',
+    nome: 'Respiration',
+    unidade: 'breaths/min',
+    fonte: 'Chest patch',
     icone: Wind,
     corIcone: 'var(--acento)',
     formatar: (v) => String(Math.round(v.resp)),
   },
   {
     chave: 'hrv',
-    nome: 'Variabilidade cardíaca',
+    nome: 'Heart rate variability',
     unidade: 'ms',
-    fonte: 'Relógio · PPG',
+    fonte: 'Watch · PPG',
     icone: Activity,
     corIcone: 'var(--acento)',
     formatar: (v) => String(Math.round(v.hrv)),
   },
   {
     chave: 'agua',
-    nome: 'Hidratação',
+    nome: 'Hydration',
     unidade: 'ml',
-    fonte: 'Registro + estimativa',
+    fonte: 'Log + estimate',
     icone: Droplet,
     corIcone: 'var(--agua)',
     formatar: (v) => milhar(v.agua),

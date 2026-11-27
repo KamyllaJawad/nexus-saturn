@@ -12,8 +12,8 @@ describe('App', () => {
     await flushPromises()
 
     expect(router.currentRoute.value.name).toBe('sala')
-    expect(wrapper.text()).toContain('Sala de simulação')
-    for (const tela of ['Relógio', 'Painel de bordo', 'Houston', 'Família', 'Dados e IA']) expect(wrapper.text()).toContain(tela)
+    expect(wrapper.text()).toContain('Simulation room')
+    for (const tela of ['Watch', 'Onboard panel', 'Houston', 'Family', 'Data and AI']) expect(wrapper.text()).toContain(tela)
     wrapper.unmount()
   })
 
@@ -24,7 +24,7 @@ describe('App', () => {
     await flushPromises()
 
     expect(router.currentRoute.value.name).toBe('bordo')
-    expect(wrapper.text()).toContain('Enfermaria')
+    expect(wrapper.text()).toContain('Sickbay')
     wrapper.unmount()
   })
 })

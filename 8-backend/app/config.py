@@ -20,19 +20,19 @@ FS = 300  # Hz do ECG (igual ao CinC 2017)
 JANELA_S = 30  # segundos de ECG analisados pelo M1 e pelo M2
 
 TRIPULACAO = {
-    "sarah": dict(nome="Sarah", papel="Comandante", funcao="comandante",
+    "sarah": dict(nome="Sarah", papel="Commander", funcao="comandante",
                   fc=72, spo2=98, hrv=64, temp=36.8, resp=14, pa=(118, 76),
                   sono=420, sono_base=460, agua=1700, agua_meta=2400, estresse=42,
                   dose=0.450, prontidao=88),
-    "marcus": dict(nome="Dr. Marcus", papel="Oficial médico", funcao="oficial_medico",
+    "marcus": dict(nome="Dr. Marcus", papel="Medical officer", funcao="oficial_medico",
                    fc=64, spo2=98, hrv=71, temp=36.6, resp=13, pa=(122, 80),
                    sono=422, sono_base=425, agua=1900, agua_meta=2600, estresse=30,
                    dose=0.450, prontidao=90),
-    "elena": dict(nome="Elena", papel="Engenheira de voo", funcao="astronauta",
+    "elena": dict(nome="Elena", papel="Flight engineer", funcao="astronauta",
                   fc=78, spo2=97, hrv=46, temp=36.9, resp=15, pa=(114, 72),
                   sono=370, sono_base=370, agua=1250, agua_meta=2400, estresse=48,
                   dose=0.468, prontidao=64),
-    "kenji": dict(nome="Kenji", papel="Especialista de missão", funcao="astronauta",
+    "kenji": dict(nome="Kenji", papel="Mission specialist", funcao="astronauta",
                   fc=58, spo2=98, hrv=82, temp=36.5, resp=12, pa=(126, 82),
                   sono=453, sono_base=450, agua=2100, agua_meta=2500, estresse=24,
                   dose=0.451, prontidao=91),
@@ -45,15 +45,15 @@ ORDEM = ["sarah", "marcus", "elena", "kenji"]
 # a médica de voo em Houston, com o atraso do link.
 MEDICO_TERRA = dict(id="rivera", nome="Dra. Rivera", papel="Flight surgeon · Houston")
 EQUIPE_MEDICA = {
-    "bordo": dict(medico="marcus", nome_marcus="Dr. Marcus", papel_marcus="Oficial médico", funcao_marcus="oficial_medico",
-                  rotulo="Médico a bordo",
-                  resumo="O Dr. Marcus confirma o protocolo e libera a medicação a bordo. Houston revisa depois, com parecer."),
-    "terra": dict(medico="rivera", nome_marcus="Marcus", papel_marcus="Oficial de saúde (CMO)", funcao_marcus="cmo",
-                  rotulo="Médico só na Terra",
-                  resumo="Sem médico a bordo. O Marcus é o oficial de saúde (CMO) e inicia só as ações seguras pré-aprovadas "
-                         "(repouso, O₂ e ECG de 12 derivações), que não esperam o atraso. A Dra. Rivera, em Houston, confirma o "
-                         "protocolo e libera a medicação; cada decisão viaja com o atraso da missão. Sem sinal, só vale a ordem "
-                         "permanente que ela assinou antes do voo (ADR-017)."),
+    "bordo": dict(medico="marcus", nome_marcus="Dr. Marcus", papel_marcus="Medical officer", funcao_marcus="oficial_medico",
+                  rotulo="Physician on board",
+                  resumo="Dr. Marcus confirms the protocol and releases medication on board. Houston reviews later, as an opinion."),
+    "terra": dict(medico="rivera", nome_marcus="Marcus", papel_marcus="Health officer (CMO)", funcao_marcus="cmo",
+                  rotulo="Physician on Earth only",
+                  resumo="No physician on board. Marcus is the health officer (CMO) and starts only the pre-approved safe actions "
+                         "(rest, O₂, and a 12-lead ECG), which do not wait for the delay. Dra. Rivera, in Houston, confirms the "
+                         "protocol and releases medication; each decision travels with the mission delay. With no signal, only the standing "
+                         "order she signed before the flight applies (ADR-017)."),
 }
 
 # Ordem permanente (ADR-017): dose pré-autorizada pela médica de voo antes do voo, para
@@ -61,11 +61,11 @@ EQUIPE_MEDICA = {
 # ações seguras, com a FA ainda presente. O CMO aplica e registra; a dose não muda.
 # Dose de demonstração; não é orientação clínica.
 ORDEM_PERMANENTE = dict(
-    id="OP-FA-01", tipo="arritmia", titulo="Fibrilação atrial sem contato com a Terra",
-    dose="amiodarona 150 mg IV em 10 min", assinada_por="rivera", assinada_em="2026-10-30",
-    criterios=["sem médico a bordo", "sem sinal com a Terra", "ações seguras já iniciadas",
-               "o M1 ainda vê FA na última leitura com sinal bom", "nenhuma dose aplicada neste evento"],
-    depois="O uso sobe como P1 e a Dra. Rivera revisa quando o sinal voltar.")
+    id="OP-FA-01", tipo="arritmia", titulo="Atrial fibrillation with no contact with Earth",
+    dose="amiodarone 150 mg IV over 10 min", assinada_por="rivera", assinada_em="2026-10-30",
+    criterios=["no physician on board", "no signal with Earth", "safe actions already started",
+               "M1 still sees AF on the last good-signal reading", "no dose applied in this event"],
+    depois="The use goes up as P1 and Dra. Rivera reviews it when the signal returns.")
 
 
 def nome_de(hid: str) -> str:
@@ -82,18 +82,18 @@ SINAIS_IF = ["fc", "hrv", "spo2", "temp_pele", "respiracao"]
 # Perfis de missão. atraso_s é o tempo real de ida; demo_s é o que a demo espera
 # (acima de 5 s, 1 min de atraso vira 1 s, como na demo original).
 MISSOES = {
-    "leo": dict(rotulo="ISS · órbita baixa", link="Satélites TDRS", atraso_s=0.6, atraso_txt="menos de 1 s",
-                autonomia="Houston acompanha em tempo real e pode decidir junto com a tripulação.",
-                blackout="Perda de sinal entre satélites TDRS", volta="cerca de 10 min"),
-    "gateway": dict(rotulo="Gateway · órbita lunar", link="Deep Space Network", atraso_s=1.3, atraso_txt="1,3 s",
-                    autonomia="Houston responde em segundos; a Cosmo cobre as pausas de antena.",
-                    blackout="Antenas da DSN alocadas a outra missão", volta="cerca de 45 min"),
-    "mars": dict(rotulo="Trânsito para Marte", link="Deep Space Network", atraso_s=500, atraso_txt="8 min 20 s",
-                 autonomia="Decisões médicas acontecem a bordo: a Cosmo recomenda, o oficial médico confirma, Houston revisa depois.",
-                 blackout="Conjunção solar: o Sol está entre a Terra e a nave", volta="cerca de 14 dias"),
-    "marsSurf": dict(rotulo="Superfície de Marte", link="Orbitador de relay + DSN", atraso_s=750, atraso_txt="12 min 30 s",
-                     autonomia="Decisões médicas acontecem a bordo: a Cosmo recomenda, o oficial médico confirma, Houston revisa depois.",
-                     blackout="Orbitador de relay abaixo do horizonte", volta="cerca de 40 min"),
+    "leo": dict(rotulo="ISS · low Earth orbit", link="TDRS satellites", atraso_s=0.6, atraso_txt="under 1 s",
+                autonomia="Houston follows in real time and can decide with the crew.",
+                blackout="Signal loss between TDRS satellites", volta="about 10 min"),
+    "gateway": dict(rotulo="Gateway · lunar orbit", link="Deep Space Network", atraso_s=1.3, atraso_txt="1.3 s",
+                    autonomia="Houston answers in seconds; Cosmo covers the antenna gaps.",
+                    blackout="DSN antennas assigned to another mission", volta="about 45 min"),
+    "mars": dict(rotulo="Transit to Mars", link="Deep Space Network", atraso_s=500, atraso_txt="8 min 20 s",
+                 autonomia="Medical decisions happen on board: Cosmo recommends, the medical officer confirms, Houston reviews later.",
+                 blackout="Solar conjunction: the Sun is between Earth and the ship", volta="about 14 days"),
+    "marsSurf": dict(rotulo="Mars surface", link="Relay orbiter + DSN", atraso_s=750, atraso_txt="12 min 30 s",
+                     autonomia="Medical decisions happen on board: Cosmo recommends, the medical officer confirms, Houston reviews later.",
+                     blackout="Relay orbiter below the horizon", volta="about 40 min"),
 }
 
 
@@ -102,11 +102,11 @@ def autonomia(missao: str, local: str) -> str:
     if local == "bordo":
         return MISSOES[missao]["autonomia"]
     if MISSOES[missao]["atraso_s"] <= 5:
-        return ("Sem médico a bordo: a Dra. Rivera decide de Houston quase em tempo real e o CMO executa. "
-                "Ações seguras pré-aprovadas não esperam a resposta.")
-    return (f"Sem médico a bordo: a Cosmo recomenda, a Dra. Rivera decide de Houston com {MISSOES[missao]['atraso_txt']} de ida "
-            "e o CMO executa. Ações seguras pré-aprovadas não esperam o atraso; medicação espera. Sem sinal, vale a "
-            "ordem permanente assinada antes do voo.")
+        return ("No physician on board: Dra. Rivera decides from Houston nearly in real time and the CMO carries it out. "
+                "Pre-approved safe actions do not wait for the reply.")
+    return (f"No physician on board: Cosmo recommends, Dra. Rivera decides from Houston with a {MISSOES[missao]['atraso_txt']} one-way delay "
+            "and the CMO carries it out. Pre-approved safe actions do not wait for the delay; medication does. With no signal, the "
+            "standing order signed before the flight applies.")
 
 
 def atraso_demo(missao: str) -> float:

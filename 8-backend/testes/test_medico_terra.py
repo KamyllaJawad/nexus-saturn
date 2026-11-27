@@ -39,10 +39,10 @@ def test_troca_de_hipotese_muda_nomes_e_autonomia(nave, api):
     api.post("/api/simulador/cenario", json=dict(cenario="medico_terra"))
     m = api.get("/api/missao").json()
     assert m["equipe"]["local"] == "terra" and m["equipe"]["medico_nome"] == "Dra. Rivera"
-    assert m["equipe"]["marcus"] == dict(nome="Marcus", papel="Oficial de saúde (CMO)")
+    assert m["equipe"]["marcus"] == dict(nome="Marcus", papel="Health officer (CMO)")
     assert "Dra. Rivera" in m["autonomia"] and "CMO" in m["autonomia"]
     bordo = api.get("/api/bordo").json()
-    assert next(t for t in bordo["tripulantes"] if t["tripulante_id"] == "marcus")["papel"] == "Oficial de saúde (CMO)"
+    assert next(t for t in bordo["tripulantes"] if t["tripulante_id"] == "marcus")["papel"] == "Health officer (CMO)"
     api.post("/api/simulador/cenario", json=dict(cenario="medico_bordo"))
     assert api.get("/api/missao").json()["equipe"]["medico_nome"] == "Dr. Marcus"
 
@@ -56,7 +56,7 @@ def test_fa_sem_medico_cmo_faz_acoes_seguras_e_a_terra_decide(nave, api):
         with pytest.raises(Recusa):
             nave.motor.decidir(ev["id"], quem, acao)
     r = api.post("/api/decisoes", json=dict(evento_id=ev["id"], humano_id="rivera", acao="confirmar"))
-    assert r.status_code == 403 and "console de Houston" in r.json()["detail"]
+    assert r.status_code == 403 and "Houston console" in r.json()["detail"]
     # Ações seguras pré-aprovadas: não esperam o atraso.
     spo2_antes = nave.clinico("sarah")["spo2"]
     nave.motor.decidir(ev["id"], "marcus", "iniciar_seguras")
@@ -119,9 +119,9 @@ def test_sem_sinal_e_sem_medico_medicacao_fica_bloqueada(nave, api):
     api.post("/api/simulador/cenario", json=dict(cenario="blackout"))
     nave.motor.decidir(ev["id"], "marcus", "iniciar_seguras")  # as ações seguras não dependem do link
     r = api.post("/api/houston/decisao", json=dict(evento_id=ev["id"], acao="confirmar"))
-    assert r.status_code == 409 and "bloqueada" in r.json()["detail"]
-    chat = api.post("/api/cosmo/chat", json=dict(pergunta="Posso liberar a medicação?", superficie="bordo", tripulante_id="sarah")).json()
-    assert "bloqueada" in chat["resposta"]
+    assert r.status_code == 409 and "blocked" in r.json()["detail"]
+    chat = api.post("/api/cosmo/chat", json=dict(pergunta="Can I release the medication?", superficie="bordo", tripulante_id="sarah")).json()
+    assert "blocked" in chat["resposta"]
     avancar(nave, 30)
     assert ev["estado"] == "aguardando_humano" and not ev["dados"].get("medicacao")
     api.post("/api/simulador/cenario", json=dict(cenario="sinal_volta"))
@@ -136,7 +136,7 @@ def test_com_medico_a_bordo_houston_nao_decide(nave, api):
     ev = aberto(nave, "arritmia", "sarah")
     assert _ate(nave, lambda: _houston_ve(api, ev["id"]) is not None)
     r = api.post("/api/houston/decisao", json=dict(evento_id=ev["id"], acao="confirmar"))
-    assert r.status_code == 409 and "parecer" in r.json()["detail"]
+    assert r.status_code == 409 and "opinion" in r.json()["detail"]
     with pytest.raises(Recusa):
         nave.motor.decidir(ev["id"], "marcus", "iniciar_seguras")
     # Trocar a hipótese no meio não muda a regra de um evento aberto.
@@ -176,15 +176,15 @@ def test_privado_vai_so_para_a_medica_da_terra_e_o_cmo_nao_ve(nave, api):
     # O CMO, no painel de bordo, não vê; nem o chat de bordo.
     bordo = api.get("/api/bordo").json()
     assert not any(e["tipo"] == "bem_estar" for e in bordo["eventos"])
-    chat = api.post("/api/cosmo/chat", json=dict(pergunta="O que Sarah compartilhou sobre bem-estar?", superficie="bordo", tripulante_id="sarah")).json()
-    assert "sono mais curto" not in chat["resposta"]
+    chat = api.post("/api/cosmo/chat", json=dict(pergunta="What did Sarah share about well-being?", superficie="bordo", tripulante_id="sarah")).json()
+    assert "shorter sleep" not in chat["resposta"]
     # Só a médica da Terra recebe, com o atraso, fora da lista geral de Houston.
     assert _ate(nave, lambda: bool(api.get("/api/houston/console").json()["compartilhados"]), 20)
     h = api.get("/api/houston/console").json()
     c = h["compartilhados"][0]
-    assert c["tipo"] == "bem_estar" and "sono mais curto" in c["resumo"]
+    assert c["tipo"] == "bem_estar" and "shorter sleep" in c["resumo"]
     assert not any(e["tipo"] == "bem_estar" for e in h["eventos"])
-    assert "sono mais curto" not in str(api.get("/api/familia/feed").json())
+    assert "shorter sleep" not in str(api.get("/api/familia/feed").json())
     assert api.post("/api/houston/decisao", json=dict(evento_id=ev["id"], acao="marcar_conversa", detalhe=dict(hora="19:00"))).status_code == 200
     assert _ate(nave, lambda: ev["estado"] == "resolvido", 20)
     assert ev["dados"]["conversa"] == "19:00"
@@ -206,7 +206,7 @@ def test_modelo_novo_sem_medico_a_bordo_e_aprovado_pela_medica(nave, api):
     r = api.post("/api/ia/modelos/m1/aprovar", json=dict(peca="m1", humano_id="marcus"))
     assert r.status_code == 403 and "Dra. Rivera" in r.json()["detail"]
     r = api.post("/api/ia/modelos/m1/aprovar", json=dict(peca="m1", humano_id="rivera"))
-    assert r.status_code == 403 and "candidato" in r.json()["detail"]  # passou do humano; falta o candidato
+    assert r.status_code == 403 and "candidate" in r.json()["detail"]  # passou do humano; falta o candidato
 
 
 @pytest.mark.parametrize("superficie", ["bordo", "houston"])
@@ -216,21 +216,21 @@ def test_chat_sabe_onde_esta_o_medico(nave, api, superficie):
     assert _ate(nave, lambda: _houston_ve(api, ev["id"]) is not None and _houston_ve(api, ev["id"]).get("acoes_seguras"))
     grupos = api.get(f"/api/cosmo/perguntas?superficie={superficie}&tripulante_id=sarah").json()
     todas = [p for g in grupos for p in g["perguntas"]]
-    agora = next(g for g in grupos if g["grupo"] == "Agora")["perguntas"]
+    agora = next(g for g in grupos if g["grupo"] == "Now")["perguntas"]
     if superficie == "houston":
-        assert "O que espera a minha decisão?" in agora
+        assert "What is waiting for my decision?" in agora
     else:
-        assert "Quando chega a decisão da Dra. Rivera?" in agora
+        assert "When does Dra. Rivera's decision arrive?" in agora
     for p in todas:
         r = api.post("/api/cosmo/chat", json=dict(pergunta=p, superficie=superficie, tripulante_id="sarah")).json()
         assert r["pode_agir"] is False and len(r["resposta"]) > 20, p
-    eq = api.post("/api/cosmo/chat", json=dict(pergunta="Quem é o médico desta missão?", superficie=superficie, tripulante_id="sarah")).json()
+    eq = api.post("/api/cosmo/chat", json=dict(pergunta="Who is the physician on this mission?", superficie=superficie, tripulante_id="sarah")).json()
     assert "Rivera" in eq["resposta"] and "CMO" in eq["resposta"]
-    med = api.post("/api/cosmo/chat", json=dict(pergunta="Posso liberar a medicação?", superficie=superficie, tripulante_id="sarah")).json()
-    assert "Rivera" in med["resposta"] or superficie == "houston" and "confirme o protocolo" in med["resposta"]
+    med = api.post("/api/cosmo/chat", json=dict(pergunta="Can I release the medication?", superficie=superficie, tripulante_id="sarah")).json()
+    assert "Rivera" in med["resposta"] or superficie == "houston" and "confirm" in med["resposta"]
     if superficie == "houston":
-        pend = api.post("/api/cosmo/chat", json=dict(pergunta="O que espera a minha decisão?", superficie="houston", tripulante_id="sarah")).json()
-        assert "conduta sua" in pend["resposta"] and "ações seguras" in pend["resposta"]
+        pend = api.post("/api/cosmo/chat", json=dict(pergunta="What is waiting for my decision?", superficie="houston", tripulante_id="sarah")).json()
+        assert "your plan" in pend["resposta"] and "safe actions" in pend["resposta"]
         api.post("/api/houston/decisao", json=dict(evento_id=ev["id"], acao="confirmar"))
-        ida = api.post("/api/cosmo/chat", json=dict(pergunta="Minha decisão já chegou a bordo?", superficie="houston", tripulante_id="sarah")).json()
-        assert "protocolo confirmado" in ida["resposta"] and "a caminho" in ida["resposta"]
+        ida = api.post("/api/cosmo/chat", json=dict(pergunta="Has my decision reached the ship?", superficie="houston", tripulante_id="sarah")).json()
+        assert "protocol confirmed" in ida["resposta"] and "on the way" in ida["resposta"]

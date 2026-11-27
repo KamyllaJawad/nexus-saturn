@@ -32,56 +32,56 @@ export interface CardDoTripulante {
 export const DECISOES: Record<string, CardDoTripulante> = {
   sarah: {
     acompanhamento: {
-      titulo: 'Nenhuma decisão pendente',
+      titulo: 'No decision pending',
       itens: [
-        'ECG de rotina · Sarah · 14:00',
-        'Densidade óssea (DXA) · Kenji · sexta',
-        'Hidratação da Elena abaixo da meta · toque no nome dela para ver',
+        'Routine ECG · Sarah · 14:00',
+        'Bone density (DXA) · Kenji · Friday',
+        "Elena's hydration is below target · tap her name to see",
       ],
     },
   },
   marcus: {
     acompanhamento: {
-      titulo: 'Autoavaliação do oficial médico',
+      titulo: 'Medical officer self-check',
       itens: [
-        'Sinais estáveis: você está apto para atender.',
-        'Sono de 7h05 e treino de 30 min concluído.',
-        'Próxima autoavaliação no domingo.',
+        'Signals stable: you are fit to treat.',
+        '7h05 of sleep and a 30 min workout done.',
+        'Next self-check on Sunday.',
       ],
     },
   },
   elena: {
     acompanhamento: {
-      titulo: 'Acompanhamento · Elena',
+      titulo: 'Follow-up · Elena',
       itens: [
-        'Hidratação em cerca de metade da meta; o lembrete das 08:30 ficou sem resposta.',
-        'Duas noites seguidas com cerca de 6h10 de sono.',
-        'Estresse moderado com a agenda de manutenção da cúpula cheia.',
+        'Hydration about halfway to target; the 08:30 reminder went unanswered.',
+        'Two nights in a row with about 6h10 of sleep.',
+        'Moderate stress with a full cupola maintenance schedule.',
       ],
       acao: {
         chave: 'elena-lembrete-agua',
-        rotulo: 'Enviar lembrete de água ao relógio da Elena',
-        feito: 'Lembrete enviado',
+        rotulo: "Send a water reminder to Elena's watch",
+        feito: 'Reminder sent',
       },
     },
   },
   kenji: {
     decisao: {
-      titulo: 'Treino resistivo · Kenji',
+      titulo: 'Resistive exercise · Kenji',
       texto:
-        'Carga atual em 85% do previsto. A Cosmo sugere +5% nesta semana para frear a perda óssea e muscular.',
-      acao: { chave: 'kenji-carga', rotulo: 'Aprovar carga da semana', feito: 'Carga aprovada' },
+        'Current load at 85% of plan. Cosmo suggests +5% this week to slow bone and muscle loss.',
+      acao: { chave: 'kenji-carga', rotulo: "Approve this week's load", feito: 'Load approved' },
     },
     acompanhamento: {
-      titulo: 'Acompanhamento · Kenji',
+      titulo: 'Follow-up · Kenji',
       itens: [
-        'DXA (densidade óssea) marcada para sexta.',
-        'Densidade óssea −1,2% em 3 meses, dentro do esperado para a missão.',
-        'Todos os sinais na faixa ótima.',
+        'DXA (bone density) scheduled for Friday.',
+        'Bone density −1.2% in 3 months, within what the mission expects.',
+        'Every signal in the optimal range.',
       ],
     },
   },
 }
 
 export const KIT_MEDICO =
-  'O₂ portátil em 92%, 18 eletrodos de ECG, 6 bolsas de soro, desfibrilador testado ontem. Antiarrítmicos: estoque para 2 tratamentos completos.'
+  'Portable O₂ at 92%, 18 ECG electrodes, 6 saline bags, defibrillator tested yesterday. Antiarrhythmics: stock for 2 full treatments.'

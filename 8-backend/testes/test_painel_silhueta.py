@@ -46,7 +46,7 @@ def test_saude_hormonal_privada_ate_ela_compartilhar_e_sem_metodo(nave, api):
     nave.motor.decidir(ev["id"], "sarah", "confirmar_sintoma")
     nave.motor.decidir(ev["id"], "sarah", "compartilhar")
     h = _pessoa(api, "sarah")["saude_hormonal"]
-    assert h["compartilhado"] is True and "cuidado leve" in h["resumo"]
+    assert h["compartilhado"] is True and "light care" in h["resumo"]
     bordo = str(api.get("/api/bordo").json()).lower()
     assert "pilula" not in bordo and "ultima_menstruacao" not in bordo, "método e datas não chegam ao painel"
 

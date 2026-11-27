@@ -18,39 +18,39 @@ const decisoes = (s: ResumoTrilha) =>
     .join(' · ')
 const origem = (r: RegistroTrilha) =>
   r.via_link
-    ? `sugestão da Cosmo de bordo · chegou à Terra às ${hora(r.recebido_em, true)}`
-    : `${r.origem === 'sugestao' ? 'sugestão' : r.origem} · ${r.superficie === 'houston' ? 'Cosmo Terra' : 'Cosmo de bordo'}`
+    ? `suggestion from Cosmo on board · arrived on Earth at ${hora(r.recebido_em, true)}`
+    : `${r.origem === 'sugestao' ? 'suggestion' : r.origem} · ${r.superficie === 'houston' ? 'Cosmo Earth' : 'Cosmo on board'}`
 const tag = (t: string) => (t === 'recusou agir' ? 'warn' : t === 'sugeriu' ? 'acento' : t === 'sem resposta' ? 'fraco' : '')
 </script>
 
 <template>
   <div v-if="trilha" class="trilha">
     <div class="kpis">
-      <div><b>{{ num(trilha.resumo.chamadas) }}</b><small>chamadas</small></div>
+      <div><b>{{ num(trilha.resumo.chamadas) }}</b><small>calls</small></div>
       <div>
         <b>{{ num(trilha.resumo.tokens_entrada + trilha.resumo.tokens_saida) }}</b>
-        <small>tokens · {{ num(trilha.resumo.tokens_entrada) }} entrada, {{ num(trilha.resumo.tokens_saida) }} saída</small>
+        <small>tokens · {{ num(trilha.resumo.tokens_entrada) }} in, {{ num(trilha.resumo.tokens_saida) }} out</small>
       </div>
       <div>
-        <b>{{ ms(trilha.resumo.latencia_media_ms) }}</b><small>latência média · p95 {{ ms(trilha.resumo.latencia_p95_ms) }}</small>
+        <b>{{ ms(trilha.resumo.latencia_media_ms) }}</b><small>mean latency · p95 {{ ms(trilha.resumo.latencia_p95_ms) }}</small>
       </div>
       <div>
         <b>{{ usd(trilha.resumo.custo_usd) }}</b
-        ><small>custo · {{ num(trilha.resumo.energia_mwh, 3) }} mWh a {{ num(trilha.resumo.watts) }} W</small>
+        ><small>cost · {{ num(trilha.resumo.energia_mwh, 3) }} mWh at {{ num(trilha.resumo.watts) }} W</small>
       </div>
     </div>
     <p class="meta">
-      <template v-if="decisoes(trilha.resumo)">Decisões: {{ decisoes(trilha.resumo) }}. </template>
+      <template v-if="decisoes(trilha.resumo)">Decisions: {{ decisoes(trilha.resumo) }}. </template>
       {{
         trilha.resumo.com_llm
-          ? `${trilha.resumo.com_llm} de ${trilha.resumo.chamadas} com LLM local.`
-          : 'Sem LLM: regras locais e tokens estimados.'
+          ? `${trilha.resumo.com_llm} of ${trilha.resumo.chamadas} with a local LLM.`
+          : 'No LLM: local rules and estimated tokens.'
       }}
-      O custo em US$ é zero porque tudo roda local, sem API paga.
+      The US$ cost is zero because everything runs locally, with no paid API.
     </p>
     <p v-if="bordo && bordo.chamadas" class="meta">
-      Pelo link, da Cosmo de bordo: {{ num(bordo.chamadas) }} sugestão(ões), {{ num(bordo.tokens_entrada + bordo.tokens_saida) }} tokens,
-      latência média {{ ms(bordo.latencia_media_ms) }}, {{ num(bordo.energia_mwh, 3) }} mWh a bordo.
+      Over the link, from Cosmo on board: {{ num(bordo.chamadas) }} suggestion(s), {{ num(bordo.tokens_entrada + bordo.tokens_saida) }} tokens,
+      mean latency {{ ms(bordo.latencia_media_ms) }}, {{ num(bordo.energia_mwh, 3) }} mWh on board.
     </p>
 
     <div v-if="registros.length" class="itens">
@@ -63,28 +63,28 @@ const tag = (t: string) => (t === 'recusou agir' ? 'warn' : t === 'sugeriu' ? 'a
         </summary>
         <div class="corpo">
           <p class="nota"><b>{{ origem(r) }}</b> · {{ r.id }} · {{ r.modo }}</p>
-          <p class="nota">Decisão da Cosmo: {{ r.decisao.resumo }}. Pode agir: não.</p>
+          <p class="nota">Cosmo's decision: {{ r.decisao.resumo }}. Can act: no.</p>
           <ol class="passos">
             <li v-for="(p, i) in r.passos" :key="i">
               <b>{{ p.etapa }}</b><span>{{ p.detalhe }}</span><time>{{ ms(p.ms) }}</time>
             </li>
           </ol>
           <p class="meta">
-            Tokens: entrada {{ num(r.tokens.entrada) }} · saída {{ num(r.tokens.saida) }}, {{ r.tokens.fonte }}. Energia
-            {{ num(r.custo.energia_mwh, 4) }} mWh. Base do custo: {{ r.custo.base }}.
+            Tokens: in {{ num(r.tokens.entrada) }} · out {{ num(r.tokens.saida) }}, {{ r.tokens.fonte }}. Energy
+            {{ num(r.custo.energia_mwh, 4) }} mWh. Cost basis: {{ r.custo.base }}.
           </p>
         </div>
       </details>
       <p v-if="trilha.registros.length > MOSTRAR" class="meta">
-        Mostrando as {{ MOSTRAR }} mais recentes de {{ trilha.registros.length }}. A trilha inteira fica no SQLite de bordo e na
-        auditoria encadeada.
+        Showing the {{ MOSTRAR }} most recent of {{ trilha.registros.length }}. The full trail stays in the onboard SQLite and in the
+        chained audit.
       </p>
     </div>
     <p v-else class="nota">
       {{
         superficie === 'houston'
-          ? 'A Cosmo Terra ainda não falou, e nenhuma sugestão de bordo chegou.'
-          : 'A Cosmo ainda não falou nesta sessão.'
+          ? 'Cosmo Earth has not spoken yet, and no onboard suggestion has arrived.'
+          : 'Cosmo has not spoken yet this session.'
       }}
     </p>
   </div>

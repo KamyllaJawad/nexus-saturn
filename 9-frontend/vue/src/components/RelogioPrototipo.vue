@@ -41,7 +41,7 @@ const mostrarFace = computed(
   () => !props.telas?.length || !props.telaAtual || props.telaAtual === 'inicio',
 )
 
-const NOMES = ['Ótimo', 'Atenção', 'Crítico']
+const NOMES = ['Optimal', 'Caution', 'Critical']
 const CIRCUNFERENCIA = 2 * Math.PI * 47
 const traco = computed(() => {
   const cheio = (Math.max(0, Math.min(100, props.estado.homeostase)) / 100) * CIRCUNFERENCIA
@@ -50,22 +50,22 @@ const traco = computed(() => {
 
 const subtitulo = computed(() => {
   const c = props.ciclo
-  if (props.nivel === 0 && c && 'dia' in c) return `Fase ${c.fase} · no seu padrão`
+  if (props.nivel === 0 && c && 'dia' in c) return `Phase ${c.fase} · within your pattern`
   return props.estado.motivo
 })
 
 const chipCiclo = computed(() => {
   const c = props.ciclo
   if (!c) return null
-  if ('dia' in c) return { valor: `D${c.dia}`, rotulo: 'ciclo' }
-  if ('aviso' in c) return { valor: c.aviso, rotulo: 'calendário' }
+  if ('dia' in c) return { valor: `D${c.dia}`, rotulo: 'cycle' }
+  if ('aviso' in c) return { valor: c.aviso, rotulo: 'calendar' }
   return { valor: c.metodo, rotulo: '' }
 })
 
 const hora = ref('')
 let relogio = 0
 function atualizarHora() {
-  hora.value = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+  hora.value = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
 }
 onMounted(() => {
   atualizarHora()
@@ -81,7 +81,7 @@ onUnmounted(() => window.clearInterval(relogio))
       v-if="telas?.length"
       type="button"
       class="botao"
-      aria-label="Coroa: próxima tela do relógio"
+      aria-label="Crown: next watch screen"
       @click="emit('proxima')"
     ></button>
     <div v-else class="botao" aria-hidden="true"></div>
@@ -91,7 +91,7 @@ onUnmounted(() => window.clearInterval(relogio))
       :role="mostrarFace ? 'img' : undefined"
       :aria-label="
         mostrarFace
-          ? `Relógio: ${NOMES[nivel]}, ${subtitulo}, FC ${estado.fc} bpm, SpO₂ ${estado.spo2}%`
+          ? `Watch: ${NOMES[nivel]}, ${subtitulo}, HR ${estado.fc} bpm, SpO₂ ${estado.spo2}%`
           : undefined
       "
     >
@@ -155,15 +155,15 @@ onUnmounted(() => window.clearInterval(relogio))
         <div v-if="formato === 'quadrado' && contagem" class="contagem">
           <span class="c0" :class="{ on: contagem.otimos }"
             ><b>{{ contagem.otimos }}</b
-            >ótimos</span
+            >optimal</span>
           >
           <span class="c1" :class="{ on: contagem.atencao }"
             ><b>{{ contagem.atencao }}</b
-            >atenção</span
+            >caution</span>
           >
           <span class="c2" :class="{ on: contagem.criticos }"
             ><b>{{ contagem.criticos }}</b
-            >críticos</span
+            >critical</span>
           >
         </div>
       </div>
@@ -176,7 +176,7 @@ onUnmounted(() => window.clearInterval(relogio))
         v-if="telas && telas.length > 1"
         class="pontos"
         role="group"
-        aria-label="Telas do relógio"
+        aria-label="Watch screens"
       >
         <button
           v-for="t in telas"
@@ -437,10 +437,11 @@ button.botao {
 
 .chips {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 4px;
   margin-top: 6px;
-  max-width: 236px;
+  max-width: min(236px, 100%);
 }
 .chip {
   display: inline-flex;
@@ -469,5 +470,19 @@ button.botao {
   border-color: rgba(196, 181, 253, 0.35);
   background: rgba(139, 92, 246, 0.12);
   color: #c4b5fd;
+}
+/* A página estreita define o container. Aqui o relógio encolhe para caber, com a coroa. */
+@container (max-width: 360px) {
+  .aro {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .aro.quadrado {
+    width: 100%;
+    max-width: 264px;
+    height: auto;
+    aspect-ratio: 264 / 320;
+  }
 }
 </style>

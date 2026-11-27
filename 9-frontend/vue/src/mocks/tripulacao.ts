@@ -54,7 +54,7 @@ export const tripulacaoMock: Tripulante[] = [
   {
     id: 'sarah',
     nome: 'Sarah',
-    cargo: 'Comandante',
+    cargo: 'Commander',
     nivel: 0,
     homeostase: 94,
     ritmo: 'normal',
@@ -68,7 +68,7 @@ export const tripulacaoMock: Tripulante[] = [
   {
     id: 'marcus',
     nome: 'Dr. Marcus',
-    cargo: 'Oficial médico',
+    cargo: 'Medical officer',
     nivel: 0,
     homeostase: 100,
     ritmo: 'normal',
@@ -81,10 +81,10 @@ export const tripulacaoMock: Tripulante[] = [
   {
     id: 'elena',
     nome: 'Elena',
-    cargo: 'Engenheira de voo',
+    cargo: 'Flight engineer',
     nivel: 1,
     homeostase: 91,
-    destaque: 'Água 63%',
+    destaque: 'Water 63%',
     ritmo: 'normal',
     vitais: { fc: 82, spo2: 97, paSis: 114, paDia: 72, resp: 15, hrv: 46, agua: 1510, aguaMeta: 2400 },
     faixas: { fc: 0, spo2: 0, pa: 0, resp: 0, hrv: 0, agua: 1 },
@@ -96,7 +96,7 @@ export const tripulacaoMock: Tripulante[] = [
   {
     id: 'kenji',
     nome: 'Kenji',
-    cargo: 'Especialista de missão',
+    cargo: 'Mission specialist',
     nivel: 0,
     homeostase: 100,
     ritmo: 'normal',

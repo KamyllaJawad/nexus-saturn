@@ -100,10 +100,10 @@ function quadro(agora: number) {
   ultimoQuadro = agora
   if (real()) {
     tocador.avancar(dt)
-    origem.value = `ECG do relógio · CinC 2017 (teste) ${tocador.origem}`
+    origem.value = `Watch ECG · CinC 2017 (test) ${tocador.origem}`
   } else {
     gerador.avancar(dt, props.fc, props.ritmo)
-    origem.value = 'ECG ilustrativo (sintético)'
+    origem.value = 'Illustrative ECG (synthetic)'
   }
 
   const el = canvas.value
@@ -126,7 +126,7 @@ onUnmounted(() => cancelAnimationFrame(idAnimacao))
     <canvas
       ref="canvas"
       role="img"
-      :aria-label="`ECG ao vivo de ${nome}: ${fc} bpm, ritmo ${ritmo === 'fa' ? 'irregular (fibrilação atrial)' : 'regular'}`"
+      :aria-label="`Live ECG for ${nome}: ${fc} bpm, rhythm ${ritmo === 'fa' ? 'irregular (atrial fibrillation)' : 'regular'}`"
     ></canvas>
     <small class="origem">{{ origem }}</small>
   </div>

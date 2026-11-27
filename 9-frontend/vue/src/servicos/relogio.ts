@@ -52,30 +52,30 @@ export const registrarRespiracao = (tid: string) => pedir('/habitos/respiracao',
 export const enviarDoRelogio = (tid: string, tipo: string) => pedir('/relogio/enviar', { tripulante_id: tid, tipo })
 
 // ---------------------------------------------------------------- mostrador
-const MISSAO_CURTA: Record<string, string> = { leo: 'LEO', gateway: 'Gateway', mars: 'Marte', marsSurf: 'Marte' }
+const MISSAO_CURTA: Record<string, string> = { leo: 'LEO', gateway: 'Gateway', mars: 'Mars', marsSurf: 'Mars' }
 const NOME_SINAL: Record<string, [string, string, string]> = {
   // [nome, quando sobe, quando desce]
-  fc: ['FC', 'alta', 'baixa'],
-  spo2: ['SpO₂', 'alta', 'baixa'],
-  hrv: ['HRV', 'alta', 'baixa'],
-  temperatura: ['Pele', 'quente', 'fria'],
-  respiracao: ['Respiração', 'rápida', 'lenta'],
-  sono: ['Sono', 'longo', 'curto'],
-  hidratacao: ['Água', 'alta', 'baixa'],
+  fc: ['HR', 'high', 'low'],
+  spo2: ['SpO₂', 'high', 'low'],
+  hrv: ['HRV', 'high', 'low'],
+  temperatura: ['Skin', 'warm', 'cool'],
+  respiracao: ['Respiration', 'fast', 'slow'],
+  sono: ['Sleep', 'long', 'short'],
+  hidratacao: ['Water', 'high', 'low'],
 }
 
 export function motivo(r: ApiRelogio): string {
-  if (r.emergencia) return 'Alerta médico'
-  if (r.eu.qualidade !== 'bom') return 'Sinal a confirmar'
+  if (r.emergencia) return 'Medical alert'
+  if (r.eu.qualidade !== 'bom') return 'Signal to confirm'
   const fora = Object.entries(r.eu.metricas)
     .filter(([, m]) => m.faixa !== 'padrao')
     .sort(([, a], [, b]) => peso(b.faixa) - peso(a.faixa))
     .slice(0, 2)
     .map(([k, m]) => {
-      const [n, sobe, desce] = NOME_SINAL[k] ?? [k, 'alto', 'baixo']
+      const [n, sobe, desce] = NOME_SINAL[k] ?? [k, 'high', 'low']
       return `${n} ${m.z >= 0 ? sobe : desce}`
     })
-  return fora.length ? fora.join(' e ') : 'No seu padrão'
+  return fora.length ? fora.join(' and ') : 'Within your pattern'
 }
 const peso = (f: Faixa) => (f === 'critico' ? 2 : f === 'atencao' ? 1 : 0)
 
@@ -89,7 +89,7 @@ export function paraMostrador(r: ApiRelogio): {
     nivel: r.emergencia ? 2 : nivelDoEstado(r.eu.estado),
     estado: { fc: r.eu.fc, spo2: r.eu.spo2, homeostase: r.eu.homeostase, motivo: motivo(r) },
     // ADR-013: só o trecho do calendário, sem método nem fase, e só quando ele chega.
-    ciclo: r.ciclo?.na_janela ? { aviso: r.ciclo.aviso_dias ? `${r.ciclo.aviso_dias}d` : 'hoje' } : undefined,
+    ciclo: r.ciclo?.na_janela ? { aviso: r.ciclo.aviso_dias ? `${r.ciclo.aviso_dias}d` : 'today' } : undefined,
     missao: MISSAO_CURTA[r.link.missao] ?? r.link.missao,
   }
 }
@@ -110,10 +110,10 @@ export interface Notificacao {
 }
 
 const n0 = (v: unknown, casas = 0) =>
-  typeof v === 'number' ? v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas }) : '—'
+  typeof v === 'number' ? v.toLocaleString('en-US', { minimumFractionDigits: casas, maximumFractionDigits: casas }) : '—'
 const prazo = (e: ApiEvento) => (e.prazo_restante_s == null ? '' : ` · ${e.prazo_restante_s} s`)
 const dec = (rotulo: string, acao: string, variante = ''): BotaoRelogio => ({ rotulo, acao, variante, tipo: 'decidir' })
-const SINAL_CURTO: Record<string, string> = { fc: 'FC', hrv: 'HRV', spo2: 'SpO₂', temperatura: 'temperatura', respiracao: 'respiração', sono: 'sono', hidratacao: 'hidratação' }
+const SINAL_CURTO: Record<string, string> = { fc: 'HR', hrv: 'HRV', spo2: 'SpO₂', temperatura: 'temperature', respiracao: 'respiration', sono: 'sleep', hidratacao: 'hydration' }
 
 // Mesma lógica de `pendencia()` e `evento()` em 9-frontend/relogio/app.js.
 export function notificacao(r: ApiRelogio): Notificacao | null {
@@ -130,147 +130,147 @@ export function notificacao(r: ApiRelogio): Notificacao | null {
     const seguras = a.dados.seguras as { por?: string } | undefined
     const fase = terra
       ? a.estado === 'em_execucao'
-        ? `A ${a.medico_nome} confirmou de Houston · O₂ 2 L/min`
+        ? `${a.medico_nome} confirmed from Houston · O₂ 2 L/min`
         : seguras
-          ? `${marcus} com você · O₂ 2 L/min. Médica na Terra decidindo.`
-          : `Médica na Terra avisada. ${marcus} vem ajudar.`
+          ? `${marcus} is with you · O₂ 2 L/min. The physician on Earth is deciding.`
+          : `Physician on Earth notified. ${marcus} is coming to help.`
       : a.estado === 'em_execucao'
-        ? `${marcus} a caminho · O₂ 2 L/min`
-        : 'Oficial médico avisado. Respire devagar.'
+        ? `${marcus} is on the way · O₂ 2 L/min`
+        : 'Medical officer notified. Breathe slowly.'
     return {
       id: a.id,
-      etiqueta: 'Alerta médico',
+      etiqueta: 'Medical alert',
       variante: 'crit',
-      titulo: 'Pare e sente-se',
+      titulo: 'Stop and sit down',
       texto: `${n0(r.eu.fc)} bpm · SpO₂ ${n0(r.eu.spo2)}%. ${fase}`,
-      nota: 'Dizer "estou bem" não cancela este alerta: quem avalia é o médico.',
+      nota: 'Saying "I am fine" does not cancel this alert: the physician assesses it.',
       botoes: [],
     }
   }
 
   const d = e.dados
-  const contar = e.medico_local === 'terra' ? `Contar só à ${e.medico_nome}` : `Contar ao ${marcus}`
+  const contar = e.medico_local === 'terra' ? `Tell only ${e.medico_nome}` : `Tell ${marcus}`
   const base = { id: e.id }
   switch (e.tipo) {
     case 'sensor_suspeito':
       if (e.estado === 'confirmacao_astronauta')
         return {
           ...base,
-          etiqueta: `Leitura estranha${prazo(e)}`,
+          etiqueta: `Odd reading${prazo(e)}`,
           variante: 'warn',
           titulo: `SpO₂ ${n0(d.spo2)}%?`,
-          texto: `O sinal está fraco (${String(d.motivo ?? 'baixa qualidade')}). Antes de avisar o médico: seu relógio está folgado?`,
-          botoes: [dec('Ajustei o relógio', 'ajustar_sensor', 'principal'), dec('Está firme', 'sensor_firme')],
+          texto: `The signal is weak (${String(d.motivo ?? 'low quality')}). Before alerting the physician: is your watch loose?`,
+          botoes: [dec('I adjusted the watch', 'ajustar_sensor', 'principal'), dec('It is snug', 'sensor_firme')],
         }
-      return { ...base, etiqueta: 'Leitura suspeita', variante: 'warn', texto: 'Aguardando a medição com o oxímetro do kit, no painel de bordo.', botoes: [] }
+      return { ...base, etiqueta: 'Suspect reading', variante: 'warn', texto: 'Waiting for the kit pulse-ox measurement on the onboard panel.', botoes: [] }
     case 'tempestade_solar':
       if (e.estado === 'aguardando_humano')
         return {
           ...base,
-          etiqueta: `Tempestade solar${prazo(e)}`,
+          etiqueta: `Solar storm${prazo(e)}`,
           variante: 'warn',
-          titulo: 'Fluxo de prótons subindo',
-          texto: 'A rota até o abrigo já está acesa (ação reversível). Levar a tripulação agora?',
-          nota: d.adiado ? 'Aguardando. Pergunto de novo em instantes.' : undefined,
-          botoes: d.adiado ? [] : [dec('Abrigo para todos', 'confirmar', 'warn'), dec('Aguardar', 'adiar')],
+          titulo: 'Proton flux rising',
+          texto: 'The route to the shelter is already lit (reversible). Take the crew now?',
+          nota: d.adiado ? 'Waiting. I will ask again shortly.' : undefined,
+          botoes: d.adiado ? [] : [dec('Shelter for everyone', 'confirmar', 'warn'), dec('Wait', 'adiar')],
         }
       if (d.fase === 'fluxo_caindo')
         return {
           ...base,
-          etiqueta: 'Fluxo caindo',
+          etiqueta: 'Flux falling',
           variante: 'ok',
-          titulo: 'Liberar a tripulação?',
-          texto: `Sua dose hoje: ${n0(r.eu.dose_msv_dia, 2)} mSv`,
-          botoes: [dec('Liberar do abrigo', 'liberar_abrigo', 'principal')],
+          titulo: 'Release the crew?',
+          texto: `Your dose today: ${n0(r.eu.dose_msv_dia, 2)} mSv`,
+          botoes: [dec('Release from shelter', 'liberar_abrigo', 'principal')],
         }
-      return { ...base, etiqueta: 'No abrigo', variante: 'warn', texto: `Dose hoje: ${n0(r.eu.dose_msv_dia, 2)} mSv. Tripulação protegida; eu aviso quando for seguro sair.`, botoes: [] }
+      return { ...base, etiqueta: 'In the shelter', variante: 'warn', texto: `Dose today: ${n0(r.eu.dose_msv_dia, 2)} mSv. Crew protected; I will say when it is safe to leave.`, botoes: [] }
     case 'prontidao_eva': {
       const p = (d.prontidao ?? {}) as Record<string, number>
       return {
         ...base,
-        etiqueta: `Escala · ${String(d.tarefa ?? 'EVA')}`,
+        etiqueta: `Roster · ${String(d.tarefa ?? 'EVA')}`,
         variante: '',
-        texto: `Prontidão da Elena: ${p.elena ?? '—'}% (sono curto, reação mais lenta). Kenji: ${p.kenji ?? '—'}%.`,
-        nota: 'A Cosmo não tira ninguém da escala. A decisão é sua.',
-        botoes: [dec('Trocar pelo Kenji', 'trocar_escala', 'principal'), dec('Manter a Elena', 'manter_escala')],
+        texto: `Elena's readiness: ${p.elena ?? '—'}% (short sleep, slower reaction). Kenji: ${p.kenji ?? '—'}%.`,
+        nota: 'Cosmo does not take anyone off the roster. The decision is yours.',
+        botoes: [dec('Swap in Kenji', 'trocar_escala', 'principal'), dec('Keep Elena', 'manter_escala')],
       }
     }
     case 'bem_estar':
       return {
         ...base,
-        etiqueta: 'Só você vê isto',
+        etiqueta: 'Only you see this',
         variante: 'roxo',
-        texto: `Notei ${String(d.padrao ?? 'uma mudança no seu padrão')}. Quer conversar?`,
-        botoes: [{ rotulo: 'Respirar 1 min', tipo: 'respirar' }, dec(contar, 'compartilhar'), dec('Só comigo', 'manter_privado')],
+        texto: `I noticed ${String(d.padrao ?? 'a change in your pattern')}. Want to talk?`,
+        botoes: [{ rotulo: 'Breathe 1 min', tipo: 'respirar' }, dec(contar, 'compartilhar'), dec('Just me', 'manter_privado')],
       }
     case 'ciclo':
       if (d.sintoma !== true)
         return {
           ...base,
-          etiqueta: 'Só você vê isto',
+          etiqueta: 'Only you see this',
           variante: 'roxo',
-          texto: `${d.aviso_dias ? `Em ${d.aviso_dias} dia(s)` : 'Neste trecho'}: cólica, inchaço ou humor mais baixo. Você está sentindo?`,
-          botoes: [dec('Estou sentindo', 'confirmar_sintoma', 'principal'), dec('Estou bem', 'falso_alarme')],
+          texto: `${d.aviso_dias ? `In ${d.aviso_dias} day(s)` : 'In this window'}: cramps, bloating, or a lower mood. Are you feeling that?`,
+          botoes: [dec('I am feeling it', 'confirmar_sintoma', 'principal'), dec('I am fine', 'falso_alarme')],
         }
       return {
         ...base,
-        etiqueta: 'Só você vê isto',
+        etiqueta: 'Only you see this',
         variante: 'roxo',
         texto:
           e.medico_local === 'terra'
-            ? `Sem médico a bordo: se contar, só a ${e.medico_nome}, em Houston, vê esses sintomas e o pedido de cuidado leve. O CMO e a família não veem.`
-            : `Se contar ao ${marcus}, ele vê só isto: esses sintomas e o pedido de cuidado leve. Sem alarme. A família não vê.`,
-        botoes: [{ rotulo: 'Respirar 1 min', tipo: 'respirar' }, dec(contar, 'compartilhar'), dec('Só comigo', 'manter_privado')],
+            ? `No physician on board: if you share, only ${e.medico_nome}, in Houston, sees these symptoms and the request for light care. The CMO and the family do not.`
+            : `If you tell ${marcus}, he sees only this: these symptoms and the request for light care. No alarm. The family does not see it.`,
+        botoes: [{ rotulo: 'Breathe 1 min', tipo: 'respirar' }, dec(contar, 'compartilhar'), dec('Just me', 'manter_privado')],
       }
     case 'linha_de_base': {
       const ev = e.sugestao?.evidencias ?? []
       return {
         ...base,
-        etiqueta: 'Fora do seu padrão · nível 1',
+        etiqueta: 'Outside your pattern · level 1',
         variante: '',
-        texto: `A combinação dos seus sinais saiu do seu padrão${ev.length ? ` (${ev.map((k) => SINAL_CURTO[k] ?? k).join(', ')})` : ''}. Nenhum sinal está crítico sozinho. Como você está?`,
-        nota: 'Sua resposta vira rótulo para o próximo treino do modelo.',
-        botoes: [dec('É o meu normal hoje', 'falso_alarme', 'principal'), dec('Não estou bem', 'confirmar_sintoma')],
+        texto: `The combination of your signals left your pattern${ev.length ? ` (${ev.map((k) => SINAL_CURTO[k] ?? k).join(', ')})` : ''}. No signal is critical on its own. How are you?`,
+        nota: 'Your answer becomes a label for the next model training run.',
+        botoes: [dec('This is my normal today', 'falso_alarme', 'principal'), dec('I am not well', 'confirmar_sintoma')],
       }
     }
     case 'hidratacao':
       return {
         ...base,
-        etiqueta: 'Hidratação',
+        etiqueta: 'Hydration',
         variante: 'agua',
-        texto: `Faltam ${n0(r.eu.agua_meta - r.eu.agua_ml_dia)} ml para a meta de hoje. Beber 250 ml agora?`,
-        botoes: [dec('+250 ml', 'aceitar_cuidado', 'agua'), dec('Agora não', 'dispensar')],
+        texto: `${n0(r.eu.agua_meta - r.eu.agua_ml_dia)} ml left to today's target. Drink 250 ml now?`,
+        botoes: [dec('+250 ml', 'aceitar_cuidado', 'agua'), dec('Not now', 'dispensar')],
       }
     case 'modo_noite':
       if (e.estado === 'agendado')
         return {
           ...base,
-          etiqueta: `Modo noite${prazo(e)}`,
+          etiqueta: `Night mode${prazo(e)}`,
           variante: 'roxo',
-          texto: 'Vou deixar a luz mais quente e silenciar avisos. É reversível: você pode vetar.',
-          botoes: [dec('Vetar', 'vetar')],
+          texto: 'I will warm the light and mute notices. It is reversible: you can veto it.',
+          botoes: [dec('Veto', 'vetar')],
         }
-      return { ...base, etiqueta: 'Modo noite ativo', variante: 'ok', texto: 'Luz em 2700 K e avisos silenciados. Emergências continuam passando.', botoes: [dec('Desfazer', 'desfazer')] }
+      return { ...base, etiqueta: 'Night mode on', variante: 'ok', texto: 'Light at 2700 K and notices muted. Emergencies still come through.', botoes: [dec('Undo', 'desfazer')] }
     case 'arritmia':
       if (e.medico_local === 'terra')
         return {
           ...base,
-          etiqueta: `${e.nome} precisa de você${prazo(e)}`,
+          etiqueta: `${e.nome} needs you${prazo(e)}`,
           variante: 'crit',
-          texto: 'Sem médico a bordo: inicie as ações seguras (repouso, O₂ 2 L/min, ECG de 12 derivações).',
-          nota: `Protocolo e medicação: só com a ${e.medico_nome}, em Houston.`,
-          botoes: [dec('Iniciar ações seguras', 'iniciar_seguras', 'crit')],
+          texto: 'No physician on board: start the safe actions (rest, O₂ 2 L/min, 12-lead ECG).',
+          nota: `Protocol and medication: only with ${e.medico_nome}, in Houston.`,
+          botoes: [dec('Start safe actions', 'iniciar_seguras', 'crit')],
         }
       return {
         ...base,
-        etiqueta: `${e.nome} precisa de você${prazo(e)}`,
+        etiqueta: `${e.nome} needs you${prazo(e)}`,
         variante: 'crit',
-        texto: 'O protocolo da Cosmo aguarda um humano.',
-        nota: 'Medicação continua só com o oficial médico.',
-        botoes: [dec('Confirmar protocolo', 'confirmar', 'crit'), dec('Assumir manualmente', 'assumir')],
+        texto: "Cosmo's protocol is waiting for a human.",
+        nota: 'Medication stays with the medical officer.',
+        botoes: [dec('Confirm protocol', 'confirmar', 'crit'), dec('Take over manually', 'assumir')],
       }
     default:
-      return { ...base, etiqueta: e.tipo, variante: '', texto: 'Decida no painel de bordo.', botoes: [] }
+      return { ...base, etiqueta: e.tipo, variante: '', texto: 'Decide on the onboard panel.', botoes: [] }
   }
 }
 

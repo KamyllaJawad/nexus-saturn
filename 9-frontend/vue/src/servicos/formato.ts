@@ -4,15 +4,15 @@
 import { reactive } from 'vue'
 
 export const TRIPULACAO = [
-  { id: 'sarah', nome: 'Sarah', papel: 'Comandante' },
-  { id: 'marcus', nome: 'Dr. Marcus', papel: 'Oficial médico' },
-  { id: 'elena', nome: 'Elena', papel: 'Engenheira de voo' },
-  { id: 'kenji', nome: 'Kenji', papel: 'Especialista de missão' },
+  { id: 'sarah', nome: 'Sarah', papel: 'Commander' },
+  { id: 'marcus', nome: 'Dr. Marcus', papel: 'Medical officer' },
+  { id: 'elena', nome: 'Elena', papel: 'Flight engineer' },
+  { id: 'kenji', nome: 'Kenji', papel: 'Mission specialist' },
 ]
 export const MEDICA_TERRA = { id: 'rivera', nome: 'Dra. Rivera', papel: 'Flight surgeon · Houston' }
 
 // Sem médico a bordo o Marcus vira oficial de saúde (CMO). A API manda em `equipe`.
-const marcus = reactive({ nome: 'Dr. Marcus', papel: 'Oficial médico' })
+const marcus = reactive({ nome: 'Dr. Marcus', papel: 'Medical officer' })
 export function ajustarEquipe(eq?: { marcus?: { nome: string; papel: string } } | null) {
   if (eq?.marcus) Object.assign(marcus, eq.marcus)
 }
@@ -26,50 +26,50 @@ export function papel(id: string): string {
   return TRIPULACAO.find((p) => p.id === id)?.papel ?? ''
 }
 
-export const ESTADO: Record<string, string> = { otimo: 'Ótimo', atencao: 'Atenção', critico: 'Crítico', suspeito: 'Sinal a confirmar' }
+export const ESTADO: Record<string, string> = { otimo: 'Optimal', atencao: 'Caution', critico: 'Critical', suspeito: 'Signal to confirm' }
 export const classe = (e: string) => (e === 'critico' ? 'crit' : e === 'atencao' || e === 'suspeito' ? 'warn' : 'ok')
 export const classeFaixa = (f?: string) => (f === 'critico' ? 'crit' : f === 'atencao' ? 'warn' : 'ok')
 
 export const TIPO: Record<string, string> = {
-  arritmia: 'Arritmia',
-  sensor_suspeito: 'Leitura suspeita',
-  tempestade_solar: 'Tempestade solar',
-  prontidao_eva: 'Prontidão para a EVA',
-  dor_de_cabeca: 'Dor de cabeça',
-  bem_estar: 'Bem-estar',
-  modo_noite: 'Modo noite',
-  ciclo: 'Calendário do ciclo',
-  linha_de_base: 'Combinação fora do padrão',
-  hidratacao: 'Hidratação',
+  arritmia: 'Arrhythmia',
+  sensor_suspeito: 'Suspect reading',
+  tempestade_solar: 'Solar storm',
+  prontidao_eva: 'EVA readiness',
+  dor_de_cabeca: 'Headache',
+  bem_estar: 'Well-being',
+  modo_noite: 'Night mode',
+  ciclo: 'Cycle calendar',
+  linha_de_base: 'Out-of-pattern combination',
+  hidratacao: 'Hydration',
 }
 export const ESTADO_EVENTO: Record<string, string> = {
-  detectado: 'detectado',
-  confirmacao_astronauta: 'confirmando com o astronauta',
-  proposto: 'proposto',
-  aguardando_humano: 'aguardando humano',
-  escalonado: 'escalonado',
-  decidido: 'decidido',
-  em_execucao: 'em execução',
-  resolvido: 'resolvido',
-  encerrado: 'encerrado',
-  agendado: 'agendado com veto',
-  aplicado: 'aplicado',
+  detectado: 'detected',
+  confirmacao_astronauta: 'confirming with the astronaut',
+  proposto: 'proposed',
+  aguardando_humano: 'awaiting a human',
+  escalonado: 'escalated',
+  decidido: 'decided',
+  em_execucao: 'in progress',
+  resolvido: 'resolved',
+  encerrado: 'closed',
+  agendado: 'scheduled, with veto',
+  aplicado: 'applied',
 }
 export const SINAL: Record<string, string> = {
-  fc: 'FC',
+  fc: 'HR',
   hrv: 'HRV',
   spo2: 'SpO₂',
-  temperatura: 'temperatura',
-  respiracao: 'respiração',
-  sono: 'sono',
-  hidratacao: 'hidratação',
+  temperatura: 'temperature',
+  respiracao: 'respiration',
+  sono: 'sleep',
+  hidratacao: 'hydration',
 }
 export const FINAIS = ['resolvido', 'encerrado']
 
 export const num = (v: unknown, casas = 0) =>
   v === null || v === undefined || v === '' || Number.isNaN(Number(v))
     ? '—'
-    : Number(v).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })
+    : Number(v).toLocaleString('en-US', { minimumFractionDigits: casas, maximumFractionDigits: casas })
 export const hora = (iso?: string | null, seg = false) => (iso ? iso.slice(11, seg ? 19 : 16) : '—')
 export const sono = (min?: number | null) =>
   min == null ? '—' : `${Math.floor(min / 60)}h${String(Math.round(min % 60)).padStart(2, '0')}`
@@ -84,4 +84,4 @@ export const embutida = (() => {
   }
 })()
 
-export const RODAPE = 'Protótipo experimental com dados simulados. Não é dispositivo médico.'
+export const RODAPE = 'Experimental prototype with simulated data. Not a medical device.'

@@ -17,7 +17,7 @@ defineProps<{
   <div class="card" :class="`faixa-${faixa}`">
     <div class="nome">
       <component :is="icone" :size="13" :style="{ color: corIcone }" aria-hidden="true" />
-      {{ nome }}
+      <span>{{ nome }}</span>
     </div>
     <div class="valor">
       {{ valor }}<small>{{ unidade }}</small>
@@ -36,15 +36,22 @@ defineProps<{
 }
 .nome {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
+  min-width: 0;
   font-size: 12px;
   color: var(--texto-fraco);
 }
+.nome span {
+  min-width: 0;
+  line-height: 1.25;
+}
 .valor {
+  min-width: 0;
   margin-top: 4px;
   font-size: 20px;
   font-weight: 600;
+  line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
 .valor small {
@@ -52,6 +59,7 @@ defineProps<{
   font-size: 11px;
   font-weight: 500;
   color: var(--texto-fraco);
+  white-space: normal;
 }
 .fonte {
   margin-top: 4px;

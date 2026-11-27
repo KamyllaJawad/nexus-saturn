@@ -4,9 +4,9 @@ import { tripulacaoMock } from '@/mocks/tripulacao'
 
 describe('Cosmo (mock)', () => {
   it('resume o tripulante citado com os sinais dele', () => {
-    const r = responderMock({ origem: 'painel', mensagem: 'Como está a Elena?' })
+    const r = responderMock({ origem: 'painel', mensagem: 'How is Elena?' })
     expect(r.resposta).toContain('Elena')
-    expect(r.resposta).toContain('FC 82 bpm')
+    expect(r.resposta).toContain('HR 82 bpm')
     expect(r.fontes.length).toBeGreaterThan(0)
   })
 
@@ -15,8 +15,8 @@ describe('Cosmo (mock)', () => {
     const original = sarah.hormonal
     sarah.hormonal = { compartilhado: false }
     try {
-      const r = responderMock({ origem: 'painel', tripulante_id: 'sarah', mensagem: 'Qual a fase do ciclo?' })
-      expect(r.resposta).toContain('não compartilhou')
+      const r = responderMock({ origem: 'painel', tripulante_id: 'sarah', mensagem: 'What is the cycle phase?' })
+      expect(r.resposta).toContain('has not shared')
       expect(r.resposta).not.toMatch(/lútea|dia 16/i)
     } finally {
       sarah.hormonal = original
@@ -27,6 +27,6 @@ describe('Cosmo (mock)', () => {
     const c = new AbortController()
     const p = perguntarCosmo({ origem: 'painel', mensagem: 'oi' }, { signal: c.signal, atrasoMs: 50 })
     c.abort()
-    await expect(p).rejects.toThrow('cancelada')
+    await expect(p).rejects.toThrow('cancelled')
   })
 })

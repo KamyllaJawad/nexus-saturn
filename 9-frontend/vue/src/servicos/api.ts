@@ -140,7 +140,7 @@ export async function pedir<T>(caminho: string, corpo?: unknown, signal?: AbortS
       : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo), signal },
   )
   if (!r.ok) {
-    let msg = `A API respondeu ${r.status}`
+    let msg = `The API responded ${r.status}`
     try {
       msg = ((await r.json()) as { detail?: string }).detail || msg
     } catch {
@@ -201,40 +201,40 @@ export function perguntarApi(
 
 // ---------------------------------------------------------------- tradução
 export const TIPO: Record<string, string> = {
-  arritmia: 'Arritmia',
-  sensor_suspeito: 'Leitura suspeita',
-  tempestade_solar: 'Tempestade solar',
-  prontidao_eva: 'Prontidão para a EVA',
-  dor_de_cabeca: 'Dor de cabeça',
-  bem_estar: 'Bem-estar',
-  modo_noite: 'Modo noite',
-  ciclo: 'Calendário do ciclo',
-  linha_de_base: 'Combinação fora do padrão',
-  hidratacao: 'Hidratação',
+  arritmia: 'Arrhythmia',
+  sensor_suspeito: 'Suspect reading',
+  tempestade_solar: 'Solar storm',
+  prontidao_eva: 'EVA readiness',
+  dor_de_cabeca: 'Headache',
+  bem_estar: 'Well-being',
+  modo_noite: 'Night mode',
+  ciclo: 'Cycle calendar',
+  linha_de_base: 'Out-of-pattern combination',
+  hidratacao: 'Hydration',
 }
 
 export const ESTADO_EVENTO: Record<string, string> = {
-  detectado: 'detectado',
-  confirmacao_astronauta: 'confirmando com o astronauta',
-  proposto: 'proposto',
-  aguardando_humano: 'aguardando humano',
-  escalonado: 'escalonado',
-  decidido: 'decidido',
-  em_execucao: 'em execução',
-  resolvido: 'resolvido',
-  encerrado: 'encerrado',
-  agendado: 'agendado com veto',
-  aplicado: 'aplicado',
+  detectado: 'detected',
+  confirmacao_astronauta: 'confirming with the astronaut',
+  proposto: 'proposed',
+  aguardando_humano: 'awaiting a human',
+  escalonado: 'escalated',
+  decidido: 'decided',
+  em_execucao: 'in progress',
+  resolvido: 'resolved',
+  encerrado: 'closed',
+  agendado: 'scheduled, with veto',
+  aplicado: 'applied',
 }
 
 const NOME_SINAL: Record<string, string> = {
-  fc: 'FC',
+  fc: 'HR',
   hrv: 'HRV',
   spo2: 'SpO₂',
-  temperatura: 'temperatura',
-  respiracao: 'respiração',
-  sono: 'sono',
-  hidratacao: 'hidratação',
+  temperatura: 'temperature',
+  respiracao: 'respiration',
+  sono: 'sleep',
+  hidratacao: 'hydration',
 }
 
 const FINAIS = ['resolvido', 'encerrado']
@@ -258,8 +258,8 @@ function destaque(t: ApiTripulante): string | undefined {
   const fora = Object.entries(t.metricas).find(([, v]) => v.faixa !== 'padrao')
   if (!fora) return undefined
   const [sinal, m] = fora
-  if (sinal === 'hidratacao') return `Água ${Math.round((t.agua_ml_dia / t.agua_meta) * 100)}%`
-  return `${NOME_SINAL[sinal] ?? sinal} ${m.faixa === 'critico' ? 'crítico' : 'em atenção'}`
+  if (sinal === 'hidratacao') return `Water ${Math.round((t.agua_ml_dia / t.agua_meta) * 100)}%`
+  return `${NOME_SINAL[sinal] ?? sinal} ${m.faixa === 'critico' ? 'critical' : 'on caution'}`
 }
 
 // Reserva: as mesmas regras de `corpo()` em 8-backend/app/nave/simulador.py.
@@ -325,7 +325,7 @@ function hormonal(t: ApiTripulante, sexo: 'f' | 'm', b: Pick<ApiBordo, 'avisos_c
   // Reserva: o aviso do ciclo só chega em /api/bordo se ela autorizou.
   const compartilhou = b.avisos_compartilhados.some((e) => e.tipo === 'ciclo' && e.tripulante_id === t.tripulante_id)
   return compartilhou
-    ? { compartilhado: true, resumo: 'pode ter cólica, inchaço ou humor mais baixo e pediu cuidado leve' }
+    ? { compartilhado: true, resumo: 'may have cramps, bloating, or a lower mood and asked for light care' }
     : { compartilhado: false }
 }
 
@@ -336,14 +336,16 @@ export function paraStatus(m: ApiMissao): StatusNave {
     atrasoHouston: m.atraso_txt,
     tripulantes: 4,
     co2: m.cabine.co2,
-    titulo: terra ? 'Enfermaria · Marcus (CMO)' : 'Enfermaria · Dr. Marcus',
+    titulo: terra ? 'Sickbay · Marcus (CMO)' : 'Sickbay · Dr. Marcus',
     subtitulo: terra
-      ? `Sem médico a bordo · decisões médicas com a ${m.equipe.medico_nome}, em Houston`
-      : 'Oficial médico da tripulação',
+      ? `No physician on board · medical decisions with ${m.equipe.medico_nome}, in Houston`
+      : 'Crew medical officer',
     extras: [
-      terra ? { texto: `Médico na Terra · ${m.equipe.medico_nome}`, variante: 'warn' } : { texto: 'Médico a bordo', variante: 'ok' },
-      ...(m.cabine.fluxo !== 'normal' ? [{ texto: `Prótons: fluxo ${m.cabine.fluxo}`, variante: 'warn' as const }] : []),
-      ...(m.cabine.luz === 'noite' ? [{ texto: 'Modo noite', variante: 'normal' as const }] : []),
+      terra ? { texto: `Physician on Earth · ${m.equipe.medico_nome}`, variante: 'warn' } : { texto: 'Physician on board', variante: 'ok' },
+      ...(m.cabine.fluxo !== 'normal'
+        ? [{ texto: `Protons: flux ${{ subindo: 'rising', caindo: 'falling', alto: 'high' }[m.cabine.fluxo] ?? m.cabine.fluxo}`, variante: 'warn' as const }]
+        : []),
+      ...(m.cabine.luz === 'noite' ? [{ texto: 'Night mode', variante: 'normal' as const }] : []),
     ],
   }
 }
@@ -353,7 +355,7 @@ function acao(e: ApiEvento, acao_api: string, rotulo: string, feito: string, det
 }
 
 const num = (v: unknown, casas = 0) =>
-  typeof v === 'number' ? v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas }) : '—'
+  typeof v === 'number' ? v.toLocaleString('en-US', { minimumFractionDigits: casas, maximumFractionDigits: casas }) : '—'
 
 // Um evento aberto vira o card de decisão. Os fluxos mais longos (medicação com PIN,
 // médico na Terra, ordem permanente) mandam para o painel completo em bordo/.
@@ -361,13 +363,13 @@ export function paraDecisao(e: ApiEvento): Decisao {
   const titulo = `${TIPO[e.tipo] ?? e.tipo} · ${e.nome}`
   const meu = e.responsavel_id === EU
   const d = e.dados
-  const prazo = e.prazo_restante_s != null ? ` Prazo: ${e.prazo_restante_s} s.` : ''
-  const deOutro = meu ? '' : ` Quem decide agora: ${e.responsavel_nome}.`
+  const prazo = e.prazo_restante_s != null ? ` Deadline: ${e.prazo_restante_s} s.` : ''
+  const deOutro = meu ? '' : ` Deciding now: ${e.responsavel_nome}.`
 
   if (e.medico_local === 'terra' && (e.tipo === 'arritmia' || e.tipo === 'dor_de_cabeca'))
     return {
       titulo,
-      texto: `Sem médico a bordo: a decisão médica é da ${e.medico_nome}, em Houston, e você inicia as ações seguras.${prazo}`,
+      texto: `No physician on board: the medical decision is ${e.medico_nome}'s, in Houston, and you start the safe actions.${prazo}`,
       painelCompleto: true,
       urgente: e.tipo === 'arritmia',
     }
@@ -379,17 +381,17 @@ export function paraDecisao(e: ApiEvento): Decisao {
         return {
           titulo,
           texto:
-            `A Cosmo propõe o protocolo de FA · confiança ${conf}% (${e.sugestao?.versao_modelo ?? 'M1'}): repouso, ` +
-            `O₂ 2 L/min, ECG de 12 derivações e desfibrilador de prontidão. Antiarrítmico só em passo separado.${prazo}${deOutro}`,
-          acao: meu ? acao(e, 'confirmar', 'Confirmar protocolo', 'Protocolo confirmado') : undefined,
+            `Cosmo proposes the AF protocol · confidence ${conf}% (${e.sugestao?.versao_modelo ?? 'M1'}): rest, ` +
+            `O₂ 2 L/min, 12-lead ECG, and the defibrillator on standby. Antiarrhythmic only as a separate step.${prazo}${deOutro}`,
+          acao: meu ? acao(e, 'confirmar', 'Confirm protocol', 'Protocol confirmed') : undefined,
           urgente: true,
         }
       }
       return {
         titulo,
         texto: d.medicacao
-          ? 'Protocolo em execução, com o antiarrítmico já liberado. A Cosmo acompanha até 10 leituras seguidas sem FA.'
-          : 'Protocolo em execução. O antiarrítmico espera a sua liberação, com dose e PIN.',
+          ? 'Protocol in progress, with the antiarrhythmic already released. Cosmo follows until 10 readings in a row without AF.'
+          : 'Protocol in progress. The antiarrhythmic waits for your release, with dose and PIN.',
         painelCompleto: !d.medicacao,
         urgente: true,
       }
@@ -398,33 +400,33 @@ export function paraDecisao(e: ApiEvento): Decisao {
       if (e.estado === 'aguardando_humano')
         return {
           titulo,
-          texto: `SpO₂ de ${num(d.spo2)}% no relógio com sinal de baixa qualidade. Sugestão da Cosmo: medir com o oxímetro de dedo do kit.${deOutro}`,
-          acao: meu ? acao(e, 'registrar_kit', 'Registrar medição do kit: 97%', 'Medição registrada', { spo2_kit: 97 }) : undefined,
+          texto: `SpO₂ of ${num(d.spo2)}% on the watch with a low-quality signal. Cosmo suggests measuring with the kit finger oximeter.${deOutro}`,
+          acao: meu ? acao(e, 'registrar_kit', 'Record kit measurement: 97%', 'Measurement recorded', { spo2_kit: 97 }) : undefined,
         }
-      return { titulo, texto: `SpO₂ de ${num(d.spo2)}% com sinal suspeito. A Cosmo perguntou se o relógio está folgado. Ainda não é alarme.` }
+      return { titulo, texto: `SpO₂ of ${num(d.spo2)}% with a suspect signal. Cosmo asked whether the watch is loose. Not an alarm yet.` }
     case 'dor_de_cabeca':
       return {
         titulo,
-        texto: `A Cosmo cruzou a queixa com o ar da cabine: CO₂ em ${num(d.co2, 1)} mmHg na hora da queixa (alvo abaixo de 3). Hipótese principal: CO₂ elevado.${deOutro}`,
+        texto: `Cosmo matched the complaint with cabin air: CO₂ at ${num(d.co2, 1)} mmHg at the time of the complaint (target under 3). Leading hypothesis: elevated CO₂.${deOutro}`,
         acao: !meu
           ? undefined
           : !d.ar
-            ? acao(e, 'pedir_ajuste_ar', 'Pedir ajuste do ar à Elena', 'Ajuste pedido')
+            ? acao(e, 'pedir_ajuste_ar', 'Ask Elena to adjust the air', 'Adjustment requested')
             : !d.exame
-              ? acao(e, 'aprovar_exame', 'Aprovar ultrassom guiado', 'Ultrassom aprovado')
+              ? acao(e, 'aprovar_exame', 'Approve guided ultrasound', 'Ultrasound approved')
               : undefined,
       }
     case 'bem_estar':
       return {
         titulo,
-        texto: `${e.nome} autorizou só você a ver este resumo, sem gravações: ${String(d.padrao ?? '')}.`,
+        texto: `${e.nome} authorized only you to see this summary, with no recordings: ${String(d.padrao ?? '')}.`,
         acao:
           meu && e.estado === 'em_execucao'
-            ? acao(e, 'marcar_conversa', 'Marcar conversa às 19:00', 'Conversa marcada', { hora: '19:00' })
+            ? acao(e, 'marcar_conversa', 'Schedule a conversation at 19:00', 'Conversation scheduled', { hora: '19:00' })
             : undefined,
       }
     default:
-      return { titulo, texto: `Situação: ${ESTADO_EVENTO[e.estado] ?? e.estado}. Responsável: ${e.responsavel_nome}.` }
+      return { titulo, texto: `Status: ${ESTADO_EVENTO[e.estado] ?? e.estado}. Owner: ${e.responsavel_nome}.` }
   }
 }
 
@@ -440,17 +442,17 @@ export function paraCard(tid: string, b: ApiBordo): CardDoTripulante {
   for (const a of b.avisos_compartilhados.filter((x) => x.tripulante_id === tid))
     itens.push(
       a.tipo === 'ciclo'
-        ? `${nome} compartilhou: pode ter cólica, inchaço ou humor mais baixo e pediu cuidado leve. Não é diagnóstico.`
-        : `${nome} respondeu que não está bem: combinação fora do padrão, sem sinal crítico sozinho.`,
+        ? `${nome} shared: may have cramps, bloating, or a lower mood and asked for light care. Not a diagnosis.`
+        : `${nome} answered that they are not well: an out-of-pattern combination, with no signal critical on its own.`,
     )
   if (t)
     for (const [sinal, m] of Object.entries(t.metricas))
       if (m.faixa !== 'padrao')
-        itens.push(`${NOME_SINAL[sinal] ?? sinal} ${m.faixa === 'critico' ? 'crítico' : 'em atenção'} (z ${num(m.z, 1)})`)
-  if (!itens.length) itens.push(`Sinais de ${nome} no padrão da própria linha de base.`)
+        itens.push(`${NOME_SINAL[sinal] ?? sinal} ${m.faixa === 'critico' ? 'critical' : 'on caution'} (z ${num(m.z, 1)})`)
+  if (!itens.length) itens.push(`${nome}'s signals are within their own baseline.`)
 
   return {
     decisao: principal ? paraDecisao(principal) : undefined,
-    acompanhamento: { titulo: principal ? `Acompanhamento · ${nome}` : 'Nenhuma decisão pendente', itens },
+    acompanhamento: { titulo: principal ? `Follow-up · ${nome}` : 'No decision pending', itens },
   }
 }

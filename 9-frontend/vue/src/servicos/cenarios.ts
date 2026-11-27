@@ -4,26 +4,26 @@
 export type Gatilho = [rotulo: string, cenario: string, tripulante: string | null]
 
 export const SINAIS_RELOGIO: Gatilho[] = [
-  ['Fibrilação atrial · Sarah', 'fa', 'sarah'],
-  ['Relógio folgado · Sarah', 'sensor_solto', 'sarah'],
-  ['Combinação fora do padrão · Kenji', 'combinacao', 'kenji'],
-  ['Ciclo · Sarah (supressão)', 'ciclo', 'sarah'],
-  ['Ciclo · Elena (sem método)', 'ciclo', 'elena'],
-  ['Mesmo desvio · Kenji (sem calendário)', 'ciclo', 'kenji'],
-  ['Voltar à rotina', 'rotina', null],
+  ['Atrial fibrillation · Sarah', 'fa', 'sarah'],
+  ['Loose watch · Sarah', 'sensor_solto', 'sarah'],
+  ['Out-of-pattern combination · Kenji', 'combinacao', 'kenji'],
+  ['Cycle · Sarah (suppression)', 'ciclo', 'sarah'],
+  ['Cycle · Elena (no method)', 'ciclo', 'elena'],
+  ['Same deviation · Kenji (no calendar)', 'ciclo', 'kenji'],
+  ['Return to routine', 'rotina', null],
 ]
 
 export const EVENTOS_BORDO: Gatilho[] = [
-  ['Tempestade solar', 'tempestade_solar', null],
-  ['Queda de humor', 'humor', 'sarah'],
-  ['Prontidão EVA', 'eva', null],
-  ['Dor de cabeça + CO₂', 'dor_de_cabeca', 'sarah'],
-  ['Hora de dormir', 'modo_noite', 'sarah'],
+  ['Solar storm', 'tempestade_solar', null],
+  ['Mood drop', 'humor', 'sarah'],
+  ['EVA readiness', 'eva', null],
+  ['Headache + CO₂', 'dor_de_cabeca', 'sarah'],
+  ['Bedtime', 'modo_noite', 'sarah'],
 ]
 
 // A família na Terra (app Terra-Órbita): cada ação viaja pelo link até o relógio.
 export const ACOES_FAMILIA: [rotulo: string, tipo: 'brinde' | 'corrida' | 'mensagem'][] = [
-  ['Brinde hídrico da Ana', 'brinde'],
-  ['Corrida do Lucas · 5 km', 'corrida'],
-  ['Áudio do Lucas', 'mensagem'],
+  ["Ana's hydration toast", 'brinde'],
+  ["Lucas's run · 5 km", 'corrida'],
+  ["Lucas's audio", 'mensagem'],
 ]

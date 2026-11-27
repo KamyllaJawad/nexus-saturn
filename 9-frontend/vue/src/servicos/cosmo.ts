@@ -54,36 +54,36 @@ function esperar(ms: number, signal?: AbortSignal) {
     const t = setTimeout(ok, ms)
     signal?.addEventListener('abort', () => {
       clearTimeout(t)
-      erro(new DOMException('Pergunta cancelada', 'AbortError'))
+      erro(new DOMException('Question cancelled', 'AbortError'))
     })
   })
 }
 
-const NIVEL = ['ótimo', 'atenção', 'crítico']
+const NIVEL = ['optimal', 'caution', 'critical']
 
 function resumo(t: Tripulante): string {
   const v = t.vitais
   return (
-    `${t.nome}: ${NIVEL[t.nivel]}, FC ${v.fc} bpm, SpO₂ ${v.spo2}%, PA ${v.paSis}/${v.paDia}, ` +
+    `${t.nome}: ${NIVEL[t.nivel]}, HR ${v.fc} bpm, SpO₂ ${v.spo2}%, BP ${v.paSis}/${v.paDia}, ` +
     `homeostase ${t.homeostase}%. ${DECISOES[t.id]?.acompanhamento.itens[0] ?? ''}`
   ).trim()
 }
 
 function hormonal(t: Tripulante): Omit<RespostaCosmo, 'gerada_em'> {
   const h = t.hormonal
-  if (!h) return { resposta: `O perfil de ${t.nome} não tem contexto hormonal registrado.`, fontes: [] }
+  if (!h) return { resposta: `${t.nome}'s profile has no hormonal context on record.`, fontes: [] }
   if (!h.compartilhado)
     return {
       resposta:
-        `${t.nome} não compartilhou nada sobre o ciclo com você. O calendário fica no relógio dela; ` +
-        'método e fase não aparecem no painel, e nada sai sem o consentimento dela.',
-      fontes: [{ titulo: 'ADR-013 · calendário do ciclo no relógio' }],
+        `${t.nome} has not shared anything about the cycle with you. The calendar stays on her watch; ` +
+        'method and phase do not appear on the panel, and nothing leaves without her consent.',
+      fontes: [{ titulo: 'ADR-013 · cycle calendar on the watch' }],
     }
   return {
     resposta:
-      `${t.nome} compartilhou: ${h.resumo}. O estado segue como está e isso não é diagnóstico. ` +
-      'Método e fase não aparecem no painel. Analgésico do kit só se ela pedir.',
-    fontes: [{ titulo: 'ADR-014 · ciclo hormonal, privado por padrão' }],
+      `${t.nome} shared: ${h.resumo}. The state stays as it is and this is not a diagnosis. ` +
+      'Method and phase do not appear on the panel. A kit analgesic only if she asks.',
+    fontes: [{ titulo: 'ADR-014 · hormonal cycle, private by default' }],
   }
 }
 
@@ -94,39 +94,39 @@ export function responderMock(p: PerguntaCosmo): Omit<RespostaCosmo, 'gerada_em'
   )
   const alvo = citado ?? tripulacaoMock.find((t) => t.id === p.tripulante_id) ?? tripulacaoMock[0]!
 
-  if (/kit|rem[eé]dio|estoque|medica/.test(texto))
-    return { resposta: KIT_MEDICO, fontes: [{ titulo: 'Inventário do kit médico' }] }
+  if (/kit|med(icine|ication)|stock|drug/.test(texto))
+    return { resposta: KIT_MEDICO, fontes: [{ titulo: 'Medical kit inventory' }] }
 
-  if (/ciclo|horm[oô]n|menstrua|p[ií]lula|\bdiu\b|ovula|estrog/.test(texto)) return hormonal(alvo)
+  if (/cycle|hormon|menstru|pill|\biud\b|ovulat|estrog/.test(texto)) return hormonal(alvo)
 
   if (/houston|terra|sinal/.test(texto)) {
     const s = statusNaveMock
     return {
       resposta: s.houstonOnline
-        ? `Houston está a ${s.atrasoHouston} de distância de sinal. O que você decidir aqui chega lá com esse atraso.`
-        : 'Houston está fora de alcance. Eu continuo funcionando com os modelos locais da nave.',
+        ? `Houston is ${s.atrasoHouston} of signal away. What you decide here arrives there with that delay.`
+        : 'Houston is out of range. I keep running on the ship’s local models.',
       fontes: [],
     }
   }
 
-  if (citado || /resumo|como (est|t[aá])/.test(texto))
-    return { resposta: resumo(alvo), fontes: [{ titulo: 'Sinais vitais do relógio e do kit médico' }] }
+  if (citado || /summary|how (is|are)/.test(texto))
+    return { resposta: resumo(alvo), fontes: [{ titulo: 'Vital signs from the watch and the medical kit' }] }
 
-  if (/aten[cç]|quem|prioridade|hoje/.test(texto)) {
+  if (/caution|attention|who|priority|today/.test(texto)) {
     const atencao = tripulacaoMock.filter((t) => t.nivel > 0)
     const estaveis = tripulacaoMock.filter((t) => t.nivel === 0).map((t) => t.nome)
     return {
       resposta:
-        atencao.map((t) => `${t.nome}: ${t.destaque ?? NIVEL[t.nivel]}; vale conversar hoje.`).join(' ') +
-        ` Estáveis: ${estaveis.join(', ')}.`,
-      fontes: [{ titulo: 'Estado da tripulação' }],
+        atencao.map((t) => `${t.nome}: ${t.destaque ?? NIVEL[t.nivel]}; worth a conversation today.`).join(' ') +
+        ` Stable: ${estaveis.join(', ')}.`,
+      fontes: [{ titulo: 'Crew status' }],
     }
   }
 
   return {
     resposta:
-      'Neste protótipo eu respondo sobre a tripulação, o kit médico, Houston e saúde hormonal. ' +
-      'Tente citar um nome, como "Como está a Elena?".',
+      'In this prototype I answer about the crew, the medical kit, Houston, and hormonal health. ' +
+      'Try naming someone, as in "How is Elena?".',
     fontes: [],
   }
 }

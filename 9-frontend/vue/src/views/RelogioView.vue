@@ -62,14 +62,14 @@ const emergencia = computed(() => !!dados.value?.emergencia)
 // ------------------------------------------------------------ telas dentro do relógio
 type Tela = 'evento' | 'inicio' | 'dica' | 'sinais' | 'cosmo' | 'estufa' | 'elo' | 'sinc'
 const ROTULO: Record<Tela, string> = {
-  evento: 'Evento',
-  inicio: 'Início',
-  dica: 'Dica da Cosmo',
-  sinais: 'Seus sinais',
+  evento: 'Event',
+  inicio: 'Home',
+  dica: "Cosmo's tip",
+  sinais: 'Your signals',
   cosmo: 'Cosmo',
-  estufa: 'Estufa',
-  elo: 'Elo Terra',
-  sinc: 'Sincronia',
+  estufa: 'Greenhouse',
+  elo: 'Earth link',
+  sinc: 'Sync',
 }
 const listaTelas = computed<Tela[]>(() => {
   if (!dados.value) return []
@@ -82,7 +82,7 @@ const listaTelas = computed<Tela[]>(() => {
 const telas = computed(() =>
   listaTelas.value.map((id) => ({
     id,
-    rotulo: id === 'evento' && emergencia.value ? 'Alerta médico' : ROTULO[id],
+    rotulo: id === 'evento' && emergencia.value ? 'Medical alert' : ROTULO[id],
   })),
 )
 const tela = ref<Tela>('inicio')
@@ -170,42 +170,42 @@ const dica = computed(() => {
   if (!d) return null
   if (d.jogo?.brinde === 'chegou')
     return {
-      tag: 'Elo Terra',
+      tag: 'Earth link',
       cor: 'agua',
-      texto: 'A Ana propôs um brinde hídrico lá da Terra. Beba 250 ml junto com ela.',
-      botao: 'Brindar · +250 ml',
+      texto: 'Ana proposed a hydration toast from Earth. Drink 250 ml with her.',
+      botao: 'Toast · +250 ml',
       acao: 'agua',
     }
   if (d.link.blackout)
     return {
-      tag: 'IA local',
+      tag: 'Local AI',
       cor: 'warn',
       texto:
-        'Sem sinal com a Terra. Seus dados ficam salvos no relógio e eu sigo acompanhando você.',
-      botao: 'Ver meus sinais',
+        'No signal with Earth. Your data stays saved on the watch and I keep watching with you.',
+      botao: 'See my signals',
       acao: 'sinais',
     }
   if (d.eu.agua_ml_dia / d.eu.agua_meta < 0.7)
     return {
-      tag: 'Hidratação',
+      tag: 'Hydration',
       cor: 'agua',
-      texto: `Faltam ${num(d.eu.agua_meta - d.eu.agua_ml_dia)} ml para a meta de hoje. Beba 250 ml agora.`,
+      texto: `${num(d.eu.agua_meta - d.eu.agua_ml_dia)} ml left to today's target. Drink 250 ml now.`,
       botao: '+250 ml',
       acao: 'agua',
     }
   if (d.eu.metricas.hrv?.faixa !== 'padrao' || (d.eu.estresse ?? 0) >= 60)
     return {
-      tag: 'Estresse',
+      tag: 'Stress',
       cor: 'warn',
-      texto: 'Seu HRV caiu um pouco. Um minuto de respiração lenta ajuda a recuperar.',
-      botao: 'Respirar 1 min',
+      texto: 'Your HRV dipped a little. One minute of slow breathing helps it recover.',
+      botao: 'Breathe 1 min',
       acao: 'respirar',
     }
   return {
-    tag: 'Tudo certo',
+    tag: 'All clear',
     cor: '',
-    texto: 'Sinais estáveis. Siga no seu ritmo; eu aviso se algo mudar.',
-    botao: 'Ver meus sinais',
+    texto: 'Signals stable. Keep your pace; I will say if something changes.',
+    botao: 'See my signals',
     acao: 'sinais',
   }
 })
@@ -224,10 +224,10 @@ const conversa = ref<Fala[]>([])
 const perguntando = ref(false)
 const perguntasCosmo = computed(() =>
   emergencia.value
-    ? ['O que está acontecendo?', 'O que é fibrilação atrial?']
+    ? ['What is happening?', 'What is atrial fibrillation?']
     : dados.value?.link.blackout
-      ? ['Quando volta o sinal?', 'Como estou?']
-      : ['Como estou?', 'Por que estou cansada?'],
+      ? ['When does the signal come back?', 'How am I?']
+      : ['How am I?', 'Why am I tired?'],
 )
 async function perguntar(q: string) {
   if (perguntando.value) return
@@ -237,7 +237,7 @@ async function perguntar(q: string) {
     const r = await perguntarApi(q, 'relogio', quem.value)
     conversa.value.push({ quem: 'cosmo', texto: r.resposta })
   } catch {
-    conversa.value.push({ quem: 'cosmo', texto: 'Não consegui responder agora.' })
+    conversa.value.push({ quem: 'cosmo', texto: 'I could not answer just now.' })
   } finally {
     perguntando.value = false
   }
@@ -248,11 +248,11 @@ const sinais = computed(() => {
   if (!e) return []
   const m = e.metricas
   return [
-    { rotulo: 'FC', valor: num(e.fc), un: 'bpm', faixa: m.fc?.faixa },
+    { rotulo: 'HR', valor: num(e.fc), un: 'bpm', faixa: m.fc?.faixa },
     { rotulo: 'SpO₂', valor: num(e.spo2), un: '%', faixa: m.spo2?.faixa },
     { rotulo: 'HRV', valor: num(e.hrv), un: 'ms', faixa: m.hrv?.faixa },
     {
-      rotulo: 'Água',
+      rotulo: 'Water',
       valor: num(e.agua_ml_dia),
       un: `/ ${num(e.agua_meta)} ml`,
       faixa: m.hidratacao?.faixa,
@@ -284,24 +284,24 @@ async function disparar([, cenario, tid]: Gatilho) {
 }
 
 const FORMATOS = [
-  { id: 'redondo' as const, rotulo: 'Circular · 45 mm' },
-  { id: 'quadrado' as const, rotulo: 'Quadrado · 41 mm' },
+  { id: 'redondo' as const, rotulo: 'Round · 45 mm' },
+  { id: 'quadrado' as const, rotulo: 'Square · 41 mm' },
 ]
 
 const NIVEIS: { valor: NivelSaude; nome: string }[] = [
-  { valor: 0, nome: 'Ótimo' },
-  { valor: 1, nome: 'Atenção' },
-  { valor: 2, nome: 'Crítico' },
+  { valor: 0, nome: 'Optimal' },
+  { valor: 1, nome: 'Caution' },
+  { valor: 2, nome: 'Critical' },
 ]
 </script>
 
 <template>
   <main class="pagina">
     <header>
-      <p class="etiqueta-topo"><span>A bordo</span> Relógios de pulso · circular e quadrado</p>
-      <h1>Relógio de {{ nomePulso }}</h1>
+      <p class="etiqueta-topo"><span>On board</span> Wrist watches · round and square</p>
+      <h1>{{ nomePulso }}'s watch</h1>
       <p v-if="conexao === 'offline'" class="offline" role="status">
-        Modo offline: prévia com dados de exemplo. O relógio volta sozinho quando a API responder.
+        Offline mode: a preview with sample data. The watch comes back on its own when the API responds.
       </p>
     </header>
 
@@ -336,13 +336,13 @@ const NIVEIS: { valor: NivelSaude; nome: string }[] = [
             <div v-if="dados" class="w">
               <!-- Respiração guiada -->
               <template v-if="respirando">
-                <p class="w-tag">Respiração guiada</p>
+                <p class="w-tag">Guided breathing</p>
                 <div class="w-respira" aria-hidden="true"><span></span></div>
                 <p class="w-sub">
-                  Inspire 4 s · solte 6 s<br /><b>{{ respirando }}</b> s restantes
+                  Inhale 4 s · exhale 6 s<br /><b>{{ respirando }}</b> s left
                 </p>
                 <button type="button" class="w-btn fantasma sm" @click="respirando = 0">
-                  Parar
+                  Stop
                 </button>
               </template>
 
@@ -392,7 +392,7 @@ const NIVEIS: { valor: NivelSaude; nome: string }[] = [
 
               <!-- Seus sinais -->
               <template v-else-if="telaVisivel === 'sinais'">
-                <p class="w-tag">Seus sinais</p>
+                <p class="w-tag">Your signals</p>
                 <div class="w-sinais">
                   <div
                     v-for="s in sinais"
@@ -406,17 +406,17 @@ const NIVEIS: { valor: NivelSaude; nome: string }[] = [
                     >
                   </div>
                 </div>
-                <p class="w-sub">Comparado com o seu próprio padrão</p>
+                <p class="w-sub">Compared with your own pattern</p>
               </template>
 
               <!-- Cosmo -->
               <template v-else-if="telaVisivel === 'cosmo'">
                 <p class="w-tag" :class="{ warn: dados.link.blackout }">
-                  Cosmo · {{ dados.link.blackout ? 'IA local' : 'no relógio' }}
+                  Cosmo · {{ dados.link.blackout ? 'local AI' : 'on the watch' }}
                 </p>
                 <div class="w-fio" aria-live="polite">
                   <div v-if="!conversa.length" class="w-bolha cosmo">
-                    Pergunte algo. Eu explico; quem decide é um humano.
+                    Ask something. I explain; a human decides.
                   </div>
                   <div
                     v-for="(m, i) in conversa.slice(-4)"
@@ -429,7 +429,7 @@ const NIVEIS: { valor: NivelSaude; nome: string }[] = [
                   <div
                     v-if="perguntando"
                     class="w-bolha cosmo digitando"
-                    aria-label="Cosmo digitando"
+                    aria-label="Cosmo is typing"
                   >
                     <i></i><i></i><i></i>
                   </div>
@@ -450,7 +450,7 @@ const NIVEIS: { valor: NivelSaude; nome: string }[] = [
               <!-- Estufa cooperativa -->
               <template v-else-if="telaVisivel === 'estufa'">
                 <template v-if="dados.jogo">
-                  <p class="w-tag ok">Bioma cooperativo</p>
+                  <p class="w-tag ok">Shared biome</p>
                   <svg class="w-planta" viewBox="0 0 60 60" aria-hidden="true">
                     <ellipse cx="30" cy="56" rx="14" ry="2" fill="currentColor" opacity=".25" />
                     <path
@@ -475,13 +475,13 @@ const NIVEIS: { valor: NivelSaude; nome: string }[] = [
                     <circle cx="30" cy="13" r="3.2" fill="#00e5ff" />
                   </svg>
                   <p class="w-xp">
-                    Nível {{ dados.jogo.nivel }} · estufa {{ dados.jogo.pct }}% ·
+                    Level {{ dados.jogo.nivel }} · greenhouse {{ dados.jogo.pct }}% ·
                     <b>{{ dados.jogo.xp }} XP</b>
                   </p>
                   <div class="w-missoes">
                     <div class="w-missao" :class="{ feita: dados.jogo.missoes.treino }">
                       <span>{{ dados.jogo.missoes.treino ? '✓' : '·' }}</span
-                      >Esteira<small>{{ dados.jogo.missoes.treino ? 'feito' : '14:00' }}</small>
+                      >Treadmill<small>{{ dados.jogo.missoes.treino ? 'done' : '14:00' }}</small>
                     </div>
                     <component
                       :is="dados.jogo.missoes.agua ? 'div' : 'button'"
@@ -491,7 +491,7 @@ const NIVEIS: { valor: NivelSaude; nome: string }[] = [
                       @click="!dados.jogo.missoes.agua && beber()"
                     >
                       <span>{{ dados.jogo.missoes.agua ? '✓' : '+' }}</span
-                      >Água do dia<small>{{ dados.jogo.missoes.agua ? 'feito' : '+250 ml' }}</small>
+                      >Today's water<small>{{ dados.jogo.missoes.agua ? 'done' : '+250 ml' }}</small>
                     </component>
                     <component
                       :is="dados.jogo.missoes.respiracao ? 'div' : 'button'"
@@ -501,22 +501,22 @@ const NIVEIS: { valor: NivelSaude; nome: string }[] = [
                       @click="!dados.jogo.missoes.respiracao && respirar()"
                     >
                       <span>{{ dados.jogo.missoes.respiracao ? '✓' : '+' }}</span
-                      >Escudo mental<small>{{
-                        dados.jogo.missoes.respiracao ? 'feito' : '1 min'
+                      >Mental shield<small>{{
+                        dados.jogo.missoes.respiracao ? 'done' : '1 min'
                       }}</small>
                     </component>
                   </div>
                 </template>
-                <p v-else class="w-sub">Missões pausadas durante o alerta.</p>
+                <p v-else class="w-sub">Missions paused during the alert.</p>
               </template>
 
               <!-- Elo com a família -->
               <template v-else-if="telaVisivel === 'elo'">
                 <template v-if="dados.jogo">
-                  <p class="w-tag agua">Elo Terra · família</p>
+                  <p class="w-tag agua">Earth link · family</p>
                   <div class="w-corrida">
                     <div>
-                      <span>Corrida Terra–órbita</span
+                      <span>Earth–orbit run</span>
                       ><b>{{ num(dados.jogo.corrida_km, 1) }}/{{ dados.jogo.corrida_meta }} km</b>
                     </div>
                     <div class="w-barra">
@@ -536,7 +536,7 @@ const NIVEIS: { valor: NivelSaude; nome: string }[] = [
                       <span class="av">TE</span><span class="tx">{{ m.texto }}</span>
                     </div>
                     <p v-if="!(dados.mensagens ?? []).length" class="w-sub">
-                      Nenhuma mensagem nova da família.
+                      No new message from the family.
                     </p>
                   </div>
                   <button
@@ -545,27 +545,27 @@ const NIVEIS: { valor: NivelSaude; nome: string }[] = [
                     class="w-btn agua sm"
                     @click="beber()"
                   >
-                    Brindar com a Ana · +250 ml
+                    Toast with Ana · +250 ml
                   </button>
                   <div v-else class="w-chips">
-                    <button type="button" @click="enviar('incentivo')">Incentivo ao Lucas</button>
-                    <button type="button" @click="enviar('recado_familia')">Recado</button>
+                    <button type="button" @click="enviar('incentivo')">Cheer for Lucas</button>
+                    <button type="button" @click="enviar('recado_familia')">Note</button>
                   </div>
                 </template>
-                <p v-else class="w-sub">Elo pausado durante o alerta.</p>
+                <p v-else class="w-sub">Link paused during the alert.</p>
               </template>
 
               <!-- Sincronia com a Terra -->
               <template v-else-if="telaVisivel === 'sinc'">
                 <p class="w-tag" :class="{ warn: dados.link.blackout }">
-                  Sincronia · {{ dados.link.blackout ? 'sem sinal' : dados.link.link }}
+                  Sync · {{ dados.link.blackout ? 'no signal' : dados.link.link }}
                 </p>
                 <p class="w-atraso">
                   {{ dados.link.blackout ? dados.link.volta_em : dados.link.atraso_txt }}
                 </p>
                 <p class="w-sub">
-                  {{ dados.link.blackout ? 'até a próxima janela' : 'de atraso até a Terra' }} ·
-                  {{ fila.length }} na fila<template v-if="dados.link.fila_mb">
+                  {{ dados.link.blackout ? 'until the next window' : 'of delay to Earth' }} ·
+                  {{ fila.length }} in the queue<template v-if="dados.link.fila_mb">
                     · {{ num(dados.link.fila_mb, 1) }} MB</template
                   >
                 </p>
@@ -580,11 +580,11 @@ const NIVEIS: { valor: NivelSaude; nome: string }[] = [
                     class="w-pacote"
                     :class="[`p${p.prioridade}`, { q: p.estado === 'fila' }]"
                   >
-                    <span class="tx">{{ p.rotulo ?? `Pacote P${p.prioridade}` }}</span
-                    ><small>{{ p.estado === 'fila' ? 'na fila' : `${p.falta_s} s` }}</small>
+                    <span class="tx">{{ p.rotulo ?? `Packet P${p.prioridade}` }}</span
+                    ><small>{{ p.estado === 'fila' ? 'queued' : `${p.falta_s} s` }}</small>
                   </div>
                   <div v-if="!fila.length" class="w-pacote ok">
-                    <span class="tx">✓ Tudo sincronizado</span>
+                    <span class="tx">✓ All synced</span>
                   </div>
                 </div>
                 <button
@@ -593,10 +593,10 @@ const NIVEIS: { valor: NivelSaude; nome: string }[] = [
                   class="w-btn crit sm"
                   @click="enviar('sos')"
                 >
-                  Enviar SOS prioritário
+                  Send priority SOS
                 </button>
                 <button v-else type="button" class="w-btn sm" @click="enviar('sincronia')">
-                  Sincronizar agora
+                  Sync now
                 </button>
               </template>
             </div>
@@ -613,11 +613,11 @@ const NIVEIS: { valor: NivelSaude; nome: string }[] = [
     </div>
 
     <p v-if="erro" class="aviso-faixa erro" role="alert">{{ erro }}</p>
-    <p v-if="dados" class="legenda">Toque nos pontos ou na coroa para trocar de tela.</p>
+    <p v-if="dados" class="legenda">Tap the dots or the crown to change screens.</p>
 
     <!-- Fora do relógio: só quem está com o pulso e os gatilhos de evento -->
-    <section class="controles" aria-label="Controles da demonstração">
-      <div class="grupo" role="group" aria-label="Tripulante">
+    <section class="controles" aria-label="Demo controls">
+      <div class="grupo" role="group" aria-label="Crew member">
         <button
           v-for="t in tripulacao"
           :key="t.id"
@@ -629,7 +629,7 @@ const NIVEIS: { valor: NivelSaude; nome: string }[] = [
         </button>
       </div>
       <template v-if="dados && !embutida">
-        <p class="etiqueta">Disparar evento</p>
+        <p class="etiqueta">Trigger an event</p>
         <div class="gatilhos">
           <button
             v-for="g in [...SINAIS_RELOGIO, ...EVENTOS_BORDO]"
@@ -642,7 +642,7 @@ const NIVEIS: { valor: NivelSaude; nome: string }[] = [
             {{ g[0] }}
           </button>
         </div>
-        <p class="etiqueta">Família na Terra</p>
+        <p class="etiqueta">Family on Earth</p>
         <div class="gatilhos">
           <button
             v-for="[r, t] in ACOES_FAMILIA"
@@ -656,7 +656,7 @@ const NIVEIS: { valor: NivelSaude; nome: string }[] = [
           </button>
         </div>
       </template>
-      <div v-else-if="!dados" class="grupo" role="group" aria-label="Estado da prévia">
+      <div v-else-if="!dados" class="grupo" role="group" aria-label="Preview state">
         <button
           v-for="n in NIVEIS"
           :key="n.valor"
@@ -678,8 +678,11 @@ const NIVEIS: { valor: NivelSaude; nome: string }[] = [
   flex-direction: column;
   align-items: center;
   gap: 16px;
+  width: 100%;
+  max-width: 100%;
   min-height: 100vh;
   padding: 28px 16px;
+  container-type: inline-size;
 }
 header {
   text-align: center;
@@ -722,6 +725,8 @@ h1 {
   justify-content: center;
   align-items: flex-end;
   gap: 28px 40px;
+  width: 100%;
+  max-width: 100%;
 }
 .relogios.embutida {
   zoom: 0.86;
@@ -732,6 +737,18 @@ h1 {
   align-items: center;
   gap: 10px;
   margin: 0;
+}
+/* Abaixo disso o relógio de 320px mais a coroa estoura a tela. */
+@container (max-width: 360px) {
+  .relogios.embutida {
+    zoom: 1;
+  }
+  .modelo {
+    width: 100%;
+    max-width: 344px;
+    padding-inline: 12px;
+    box-sizing: border-box;
+  }
 }
 .modelo figcaption {
   font: 500 10.5px var(--mono);
@@ -1226,6 +1243,7 @@ button.w-missao:hover {
   flex-direction: column;
   align-items: center;
   gap: 10px;
+  width: 100%;
   max-width: 640px;
 }
 .gatilhos {

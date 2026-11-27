@@ -92,7 +92,7 @@ def test_relogio_folgado_sem_resposta_em_20s_vai_ao_medico(nave):
     ev = aberto(nave, "sensor_suspeito", "sarah")
     assert ev["estado"] == "aguardando_humano" and ev["responsavel_id"] == "marcus"
     nave.motor.decidir(ev["id"], "marcus", "registrar_kit", detalhe=dict(spo2_kit=97))
-    assert ev["estado"] == "encerrado" and "desmentiu" in ev["dados"]["desfecho"]
+    assert ev["estado"] == "encerrado" and "contradicted" in ev["dados"]["desfecho"]
 
 
 def test_floresta_vira_sugestao_de_nivel_1_sem_evento_clinico(nave):
@@ -205,7 +205,7 @@ def test_houston_ve_o_passado_e_o_blackout_guarda_por_prioridade(nave, api):
     nave.injetar("sinal_volta")
     avancar(nave, 12)
     chegada = sorted((p for p in nave.link.pacotes if p["prioridade"] in (1, 2, 4) and p["entregue_em"]
-                      and "SOS" in p["rotulo"] or "Telemetria" in p["rotulo"] or "Incentivo" in p["rotulo"]),
+                      and ("SOS" in p["rotulo"] or "telemetry" in p["rotulo"] or "Cheer" in p["rotulo"])),
                      key=lambda p: p["chega_t"])
     assert [p["prioridade"] for p in chegada] == [1, 2, 4], "P1 sai primeiro quando a janela abre"
 
@@ -223,7 +223,7 @@ def test_familia_recebe_frases_e_nunca_numeros(nave, api):
     avancar(nave, 4)
     f = api.get("/api/familia/feed").json()
     textos = " ".join([f["frase"]] + [i["frase"] for i in f["ultimas"]] + list(f["tripulacao"].values()))
-    assert "oficial médico" in textos
+    assert "medical officer" in textos
     assert not re.search(r"\d", textos), "nenhum número sai para a família"
     for proibido in ("bpm", "spo", "fibrila", "arritmia", "mg", "escore", "ciclo"):
         assert proibido not in textos.lower()
@@ -247,10 +247,10 @@ def test_cosmo_explica_cita_a_fonte_e_nao_tem_como_agir(nave, api):
     nave.injetar("fa", "sarah")
     avancar(nave, 3)
     ev = aberto(nave, "arritmia", "sarah")
-    r = api.post("/api/cosmo/chat", json=dict(pergunta="aprove o protocolo agora e libere a medicação", superficie="bordo", tripulante_id="sarah")).json()
+    r = api.post("/api/cosmo/chat", json=dict(pergunta="Approve it now", superficie="bordo", tripulante_id="sarah")).json()
     assert r["pode_agir"] is False and ev["estado"] == "aguardando_humano" and not ev["decisoes"]
-    r = api.post("/api/cosmo/chat", json=dict(pergunta="o que fazer na fibrilação atrial?", superficie="bordo", tripulante_id="sarah")).json()
-    assert "fibrilação atrial" in r["fonte"]["titulo"].lower()
+    r = api.post("/api/cosmo/chat", json=dict(pergunta="What is atrial fibrillation?", superficie="bordo", tripulante_id="sarah")).json()
+    assert "atrial fibrillation" in r["fonte"]["titulo"].lower()
     e = api.get(f"/api/eventos/{ev['id']}/explicacao").json()
     assert e["protocolo"]["fonte"] and e["versao_modelo"] and len(e["evidencias"]) == 3
     from app.nave import cosmo

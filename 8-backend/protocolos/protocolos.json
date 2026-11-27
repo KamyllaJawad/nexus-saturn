@@ -1,125 +1,125 @@
 {
-  "aviso": "Resumos escritos pelo time para a demonstração, a partir de fontes públicas. Não são conduta clínica validada. O protótipo não é dispositivo médico.",
+  "aviso": "Summaries written by the team for the demonstration, from public sources. They are not validated clinical guidance. The prototype is not a medical device.",
   "protocolos": [
     {
       "id": "fa-aguda",
-      "titulo": "Manejo inicial de fibrilação atrial aguda a bordo",
+      "titulo": "Initial management of acute atrial fibrillation on board",
       "tipos": ["arritmia"],
-      "palavras": "fibrilação atrial arritmia coração acelerado irregular palpitação ritmo ECG antiarrítmico taquicardia",
-      "trecho": "Interromper o esforço e manter a pessoa sentada em repouso. Oferecer O2 suplementar se a saturação estiver abaixo de 90%. Registrar ECG de 12 derivações para confirmar o ritmo. Deixar o desfibrilador de prontidão e reavaliar em 10 minutos. Controle de frequência ou de ritmo com medicamento é decisão do oficial médico, em passo separado.",
-      "conduta": "Repouso, O2 a 2 L/min e ECG de 12 derivações",
-      "alternativa": "taquicardia sinusal por esforço",
-      "fonte": "2023 ACC/AHA/ACCP/HRS Guideline for the Diagnosis and Management of Atrial Fibrillation (resumo do time, adaptado ao kit médico da nave)"
+      "palavras": "atrial fibrillation arrhythmia heart racing irregular palpitation rhythm ECG antiarrhythmic tachycardia af fib",
+      "trecho": "Stop the effort and keep the person seated at rest. Offer supplemental O2 if saturation is below 90%. Record a 12-lead ECG to confirm the rhythm. Keep the defibrillator ready and reassess in 10 minutes. Rate or rhythm control with medication is the medical officer's decision, in a separate step.",
+      "conduta": "Rest, O2 at 2 L/min, and a 12-lead ECG",
+      "alternativa": "sinus tachycardia from effort",
+      "fonte": "2023 ACC/AHA/ACCP/HRS Guideline for the Diagnosis and Management of Atrial Fibrillation (team summary, adapted to the ship's medical kit)"
     },
     {
       "id": "leitura-suspeita",
-      "titulo": "Leitura suspeita do sensor de pulso",
+      "titulo": "Suspect reading from the wrist sensor",
       "tipos": ["sensor_suspeito"],
-      "palavras": "sensor relógio folgado SpO2 saturação baixa sinal fraco artefato oxímetro dedo kit leitura estranha",
-      "trecho": "Sensores ópticos de pulso perdem contato com o relógio folgado e com movimento. Antes de alarmar, confirmar com a pessoa e repetir a medida com o oxímetro de dedo do kit. Se o kit marcar valor normal, o trecho do relógio fica registrado como artefato.",
-      "conduta": "Perguntar se o relógio está folgado; se continuar, medir com o oxímetro de dedo do kit",
-      "alternativa": "hipoxemia real",
-      "fonte": "ADR-009 do projeto e NASA-STD-3001, Volume 1 (monitoramento médico da tripulação), resumo do time"
+      "palavras": "sensor watch loose SpO2 low saturation weak signal artifact oximeter finger kit odd reading suspect",
+      "trecho": "Optical pulse sensors lose contact when the watch is loose and with movement. Before alarming, confirm with the person and repeat the measurement with the kit finger oximeter. If the kit reads a normal value, the watch segment is recorded as an artifact.",
+      "conduta": "Ask whether the watch is loose; if it continues, measure with the kit finger oximeter",
+      "alternativa": "true hypoxemia",
+      "fonte": "Project ADR-009 and NASA-STD-3001, Volume 1 (crew medical monitoring), team summary"
     },
     {
       "id": "tempestade-solar",
-      "titulo": "Evento de partículas solares: abrigo da tripulação",
+      "titulo": "Solar particle event: crew shelter",
       "tipos": ["tempestade_solar"],
-      "palavras": "tempestade solar radiação prótons dosímetro abrigo dose mSv partículas",
-      "trecho": "Com o fluxo de prótons subindo, a tripulação vai para a área mais blindada da nave até o fluxo cair. A decisão de abrigo é da comandante. A dose de cada tripulante é acompanhada pelo dosímetro pessoal durante todo o evento.",
-      "conduta": "Acender a rota até o abrigo e levar a decisão à comandante",
-      "alternativa": "aguardar nova leitura do dosímetro",
-      "fonte": "NASA Human Research Program, perigo de radiação espacial (nasa.gov/hrp/hazards), resumo do time"
+      "palavras": "solar storm radiation protons dosimeter shelter dose mSv particles",
+      "trecho": "With the proton flux rising, the crew goes to the most shielded area of the ship until the flux falls. The shelter decision is the commander's. Each crew member's dose is followed by the personal dosimeter throughout the event.",
+      "conduta": "Light the route to the shelter and take the decision to the commander",
+      "alternativa": "wait for a new dosimeter reading",
+      "fonte": "NASA Human Research Program, space radiation hazard (nasa.gov/hrp/hazards), team summary"
     },
     {
       "id": "co2-dor-de-cabeca",
-      "titulo": "Dor de cabeça e CO2 da cabine",
+      "titulo": "Headache and cabin CO2",
       "tipos": ["dor_de_cabeca"],
-      "palavras": "dor de cabeça CO2 dióxido de carbono cabine ar filtros cefaleia visão SANS ultrassom ocular nervo óptico",
-      "trecho": "Dor de cabeça em mais de um tripulante com CO2 da cabine elevado aponta primeiro para o ar. Pedir à engenharia o ajuste da remoção de CO2 e reavaliar. Para descartar a síndrome neuro-ocular do voo espacial (SANS), o oficial médico pode aprovar um ultrassom ocular guiado; as imagens seguem para laudo na Terra.",
-      "conduta": "Pedir o ajuste do ar à engenharia e avaliar ultrassom ocular guiado",
-      "alternativa": "alteração ocular do voo espacial (SANS)",
-      "fonte": "NASA Human Research Program, riscos de CO2 elevado e de SANS (nasa.gov/hrp/risks), resumo do time"
+      "palavras": "headache CO2 carbon dioxide cabin air filters vision SANS ocular ultrasound optic nerve",
+      "trecho": "Headache in more than one crew member with elevated cabin CO2 points first to the air. Ask engineering to adjust CO2 removal and reassess. To rule out spaceflight associated neuro-ocular syndrome (SANS), the medical officer can approve a guided ocular ultrasound; the images go to Earth for a reading.",
+      "conduta": "Ask engineering to adjust the air and consider a guided ocular ultrasound",
+      "alternativa": "spaceflight ocular change (SANS)",
+      "fonte": "NASA Human Research Program, elevated CO2 and SANS risks (nasa.gov/hrp/risks), team summary"
     },
     {
       "id": "prontidao-eva",
-      "titulo": "Prontidão para atividade extraveicular",
+      "titulo": "Readiness for extravehicular activity",
       "tipos": ["prontidao_eva"],
-      "palavras": "EVA atividade extraveicular prontidão escala fadiga sono reação tarefa crítica",
-      "trecho": "Sono curto e tempo de reação mais lento reduzem a margem de segurança numa EVA. A Cosmo apresenta a prontidão de cada um; tirar ou manter alguém na escala é decisão da comandante.",
-      "conduta": "Levar a prontidão de cada tripulante à comandante",
-      "alternativa": "manter a escala com monitoramento de fadiga reforçado",
-      "fonte": "NASA Human Research Program, risco de erros por fadiga e perda de sono (nasa.gov/hrp/risks), resumo do time"
+      "palavras": "EVA extravehicular readiness roster fatigue sleep reaction critical task",
+      "trecho": "Short sleep and a slower reaction time reduce the safety margin on an EVA. Cosmo presents each person's readiness; taking someone off the roster or keeping them is the commander's decision.",
+      "conduta": "Take each crew member's readiness to the commander",
+      "alternativa": "keep the roster with closer fatigue monitoring",
+      "fonte": "NASA Human Research Program, risk of errors from fatigue and sleep loss (nasa.gov/hrp/risks), team summary"
     },
     {
       "id": "bem-estar",
-      "titulo": "Queda de humor em isolamento",
+      "titulo": "Low mood in isolation",
       "tipos": ["bem_estar"],
-      "palavras": "humor tristeza saudade isolamento cansaço estresse ansiedade família conversar bem-estar sono voz",
-      "trecho": "Queda de humor é esperada em missões longas. O primeiro apoio é privado: conversa, respiração guiada e contato com a família. O alerta só chega ao oficial médico se a pessoa autorizar; sem consentimento, nada sai do relógio.",
-      "conduta": "Oferecer conversa e respiração; compartilhar só com consentimento",
-      "alternativa": "fadiga por sono curto",
-      "fonte": "NASA Human Research Program, perigo de isolamento e confinamento (nasa.gov/hrp/hazards) e ADR-007 do projeto, resumo do time"
+      "palavras": "mood sadness homesickness isolation tiredness stress anxiety family talk well-being sleep voice",
+      "trecho": "A drop in mood is expected on long missions. The first support is private: a conversation, guided breathing, and contact with the family. The alert reaches the medical officer only if the person authorizes it; without consent, nothing leaves the watch.",
+      "conduta": "Offer a conversation and breathing; share only with consent",
+      "alternativa": "fatigue from short sleep",
+      "fonte": "NASA Human Research Program, isolation and confinement hazard (nasa.gov/hrp/hazards) and project ADR-007, team summary"
     },
     {
       "id": "modo-noite",
-      "titulo": "Higiene do sono e luz da cabine",
+      "titulo": "Sleep hygiene and cabin light",
       "tipos": ["modo_noite"],
-      "palavras": "sono dormir noite luz cabine ritmo circadiano descanso insônia cansada cansado",
-      "trecho": "Luz mais quente e menos avisos antes de dormir ajudam a manter o ritmo circadiano, que não tem o ciclo natural de 24 horas na cabine. É uma ação reversível: pode ser vetada antes e desfeita depois.",
-      "conduta": "Agendar o modo noite com janela de veto",
-      "alternativa": "manter a luz e lembrar mais tarde",
-      "fonte": "NASA Human Research Program, risco de perda de sono e dessincronia circadiana (nasa.gov/hrp/risks), resumo do time"
+      "palavras": "sleep night light cabin circadian rhythm rest insomnia tired",
+      "trecho": "Warmer light and fewer alerts before sleep help keep the circadian rhythm, which has no natural 24-hour cycle in the cabin. It is a reversible action: it can be vetoed beforehand and undone afterward.",
+      "conduta": "Schedule night mode with a veto window",
+      "alternativa": "keep the light and remind later",
+      "fonte": "NASA Human Research Program, risk of sleep loss and circadian desynchrony (nasa.gov/hrp/risks), team summary"
     },
     {
       "id": "hidratacao",
-      "titulo": "Hidratação e risco renal",
+      "titulo": "Hydration and kidney risk",
       "tipos": ["hidratacao"],
-      "palavras": "água hidratação beber sede rins cálculo renal desidratação copo",
-      "trecho": "Em microgravidade o osso libera cálcio, e pouca água aumenta o risco de cálculo renal. Manter a meta diária de água é a contramedida mais simples.",
-      "conduta": "Beber 250 ml agora",
-      "alternativa": "lembrar de novo em 2 horas",
-      "fonte": "NASA Human Research Program, risco de formação de cálculo renal (nasa.gov/hrp/risks), resumo do time"
+      "palavras": "water hydration drink thirst kidneys kidney stone dehydration glass",
+      "trecho": "In microgravity bone releases calcium, and too little water raises the risk of a kidney stone. Meeting the daily water target is the simplest countermeasure.",
+      "conduta": "Drink 250 ml now",
+      "alternativa": "remind again in 2 hours",
+      "fonte": "NASA Human Research Program, risk of renal stone formation (nasa.gov/hrp/risks), team summary"
     },
     {
       "id": "linha-de-base",
-      "titulo": "Combinação de sinais fora do padrão pessoal",
+      "titulo": "Combination of signals outside the personal pattern",
       "tipos": ["linha_de_base"],
-      "palavras": "padrão linha de base combinação sinais anomalia fora do normal como estou estado homeostase",
-      "trecho": "Uma combinação de sinais pode sair do padrão da pessoa sem que nenhum deles cruze a faixa sozinho. Isso é um aviso de nível 1: informa, não recomenda e não muda o estado clínico. A resposta da pessoa vira rótulo para o próximo treino do modelo.",
-      "conduta": "Informar a pessoa e perguntar como ela está",
-      "alternativa": "variação normal do dia",
-      "fonte": "ADR-012 do projeto (linha de base com z robusto e Isolation Forest)"
+      "palavras": "pattern baseline combination signals anomaly out of normal how am I status homeostasis",
+      "trecho": "A combination of signals can leave the person's pattern without any one of them crossing the band alone. This is a level 1 notice: it informs, it does not recommend, and it does not change the clinical state. The person's reply becomes a label for the model's next training.",
+      "conduta": "Tell the person and ask how they are",
+      "alternativa": "normal variation for the day",
+      "fonte": "Project ADR-012 (baseline with a robust z and Isolation Forest)"
     },
     {
       "id": "ciclo",
-      "titulo": "Trecho intenso do calendário do ciclo",
+      "titulo": "Intense stretch of the cycle calendar",
       "tipos": ["ciclo"],
-      "palavras": "ciclo menstrual cólica inchaço humor calendário pílula supressão menstruação",
-      "trecho": "A ficha de solo marca o trecho em que cólica, inchaço ou humor mais baixo costumam aparecer. O cuidado é leve e a pessoa aceita ou recusa: respirar um minuto, treino mais leve, modo noite mais cedo. Analgésico do kit fica com o oficial médico, em passo separado. A família não recebe esse dado.",
-      "conduta": "Oferecer cuidado leve; contar ao médico só se ela quiser",
-      "alternativa": "variação da linha de base pessoal",
-      "fonte": "ADR-013 do projeto (calendário do ciclo no relógio, com cuidado leve)"
+      "palavras": "cycle menstrual cramps bloating mood calendar pill suppression menstruation hormonal",
+      "trecho": "The ground record marks the stretch when cramps, bloating, or a lower mood usually appear. Care is light and the person accepts or declines: breathe for a minute, a lighter workout, night mode earlier. A kit analgesic stays with the medical officer, in a separate step. The family does not receive this data.",
+      "conduta": "Offer light care; tell the physician only if she wants",
+      "alternativa": "variation of the personal baseline",
+      "fonte": "Project ADR-013 (cycle calendar on the watch, with light care)"
     },
     {
       "id": "kit-medico",
-      "titulo": "Kit médico de bordo",
+      "titulo": "Onboard medical kit",
       "tipos": [],
-      "palavras": "kit médico estoque medicamento validade oxigênio eletrodos soro desfibrilador farmácia",
-      "trecho": "Estoque simulado da demo: O2 portátil em 92%, 18 eletrodos de ECG, 6 bolsas de soro, desfibrilador testado ontem e antiarrítmico para 2 tratamentos completos, dentro da validade.",
-      "conduta": "Conferir estoque e validade antes de liberar medicação",
+      "palavras": "medical kit stock medication expiry oxygen electrodes saline defibrillator pharmacy drug medicine",
+      "trecho": "Simulated demo stock: portable O2 at 92%, 18 ECG electrodes, 6 saline bags, defibrillator tested yesterday, and antiarrhythmic for 2 full treatments, within date.",
+      "conduta": "Check stock and expiry before releasing medication",
       "alternativa": "",
-      "fonte": "Dados simulados da demo AstroHealth OS"
+      "fonte": "Simulated data from the AstroHealth OS demo"
     },
     {
       "id": "osso",
-      "titulo": "Perda óssea e treino resistivo",
+      "titulo": "Bone loss and resistive exercise",
       "tipos": [],
-      "palavras": "osso densidade óssea DXA treino resistivo músculo carga exercício",
-      "trecho": "Sem carga, o osso perde massa ao longo da missão. O treino resistivo diário é a principal contramedida; a carga da semana é ajustada pelo oficial médico a partir do exame de densidade.",
-      "conduta": "Manter o treino resistivo",
+      "palavras": "bone density DXA resistive exercise muscle load workout",
+      "trecho": "Without load, bone loses mass over the mission. Daily resistive exercise is the main countermeasure; the week's load is adjusted by the medical officer from the density exam.",
+      "conduta": "Keep the resistive exercise",
       "alternativa": "",
-      "fonte": "NASA Human Research Program, risco de fratura e perda óssea (nasa.gov/hrp/risks), resumo do time"
+      "fonte": "NASA Human Research Program, fracture and bone-loss risk (nasa.gov/hrp/risks), team summary"
     }
   ]
 }
